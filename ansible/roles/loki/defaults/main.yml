@@ -1,0 +1,7 @@
+---
+loki_install_dir: /opt/grafana/loki
+loki_port: 3100
+loki_image: grafana/loki:latest
+loki_auth_enabled: false
+loki_retention_period: 168h  # 7 days by default
+# loki_alertmanager_url: http://alertmanager:9093

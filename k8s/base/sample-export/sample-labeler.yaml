@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-labeler
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sample-labeler
+  template:
+    metadata:
+      labels:
+        app: sample-labeler
+    spec:
+      containers:
+      - name: labeler
+        image: sample-labeler
+        env:
+        - name: INPUT_DIR
+          value: "/usr/share/nginx/html"
+        livenessProbe:
+          exec:
+            command: ["true"]  # Always succeeds
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        volumeMounts:
+          - name: data-volume
+            mountPath: /data
+      volumes:
+      - name: data-volume
+        persistentVolumeClaim:
+          claimName: sample-export-pvc

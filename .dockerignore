@@ -1,0 +1,49 @@
+# Rust-specific ignores
+target/
+**/*.rs.bk
+
+# Dependency directories
+vendor/
+node_modules/
+
+# Build artifacts
+*.o
+*.a
+*.so
+
+# Development and IDE files
+.vscode/
+.idea/
+*.swp
+*~
+
+# Environment and local config
+.env
+.env.local
+.envrc
+**/*secret*.yaml
+**/secret.yaml
+ansible/group_vars/all/secrets.yml
+ansible/inventory/host_vars/*.yml
+*.pem
+*.key
+*.age
+*.sops.yaml
+
+# Debugging and log files
+*.log
+debug/
+
+# Database and data files
+*.db
+*.sqlite
+
+# Docker-specific
+.dockerignore
+Dockerfile
+docker/
+
+# Python
+**/__pycache__/
+
+.git

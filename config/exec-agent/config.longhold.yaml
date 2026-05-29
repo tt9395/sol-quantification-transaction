@@ -1,0 +1,90 @@
+notifier:
+  type_name: "telegram"
+  telegram_chat_ids:
+    - "TELEGRAM_CHAT_ID_NOT_SET"
+  enable_signal_notifications: true
+  enable_position_notifications: true
+
+position:
+  initial_sol_balance: 2.0  # Initial SOL balance in wallet
+  trade_amount_sol: 0.2  # Amount of SOL to use per trade
+  max_holding_period_seconds: 10 # Extended holding period (10 seconds)
+  take_profit_threshold: 2.0
+  stop_loss_threshold: 0.5
+  max_open_positions: 1
+
+position_closer:
+  enabled: true
+  check_interval_seconds: 5
+  position_age_threshold_slots: 8
+  rpc_commitment_level: confirmed
+  only_pumpfun_tokens: true
+
+sniper:
+  watched_wallets: []
+  max_buy_sol_amount_from_wallet: 5.0
+  max_market_cap_threshold: 38.0
+
+wallet_service:
+  enabled: true
+  url: "http://wallet-service.example.invalid"
+  fetch_interval_seconds: 10
+  request_limit: 10000
+  ttl: 2
+  slots: 20
+
+execution:
+  simulated_buy_slippage: 0.01  # 1%
+  simulated_sell_slippage: 0.01
+  real_buy_slippage: 0.2
+  real_sell_slippage: 0.5
+  compute_unit_price: 1000000
+  compute_unit_limit: 75000
+  txn_maker_url: "http://127.0.0.1:33669"
+  execution_service: "txn_maker"
+  max_slot_latency: 1
+
+  # jito specific config
+  jito_block_engine_url: "https://ny.mainnet.block-engine.jito.wtf/api/v1"
+  jito_buy_tip: 0
+  jito_sell_tip: 0
+  # jito_buy_tip: 6000000
+  # jito_sell_tip: 2000000
+
+  # bloxroute specific config
+  bloxroute_api_url: "https://ny.solana.dex.blxrbdn.com"
+  bloxroute_auth_header: "BLOXROUTE_AUTH_HEADER_NOT_SET"
+  bloxroute_tip: 0
+  # bloxroute_tip: 3000000
+
+  # 0slot specific config
+  zeroslot_api_url: "http://ny1.0slot.trade"
+  zeroslot_api_key: "ZEROSLOT_API_KEY_NOT_SET"
+  zeroslot_tip: 3000000
+
+  # transaction_submitter_type: "jito"
+  # transaction_submitter_type: "bloxroute"
+  transaction_submitter_type: "zeroslot"
+
+  simulation_mode: disabled
+  enable_tx_confirmation_from_redis: true
+  redis_tx_key_prefix: "/transactions/prod"
+  confirmation_timeout_seconds: 6
+
+  bad_leader_validators:
+    - 6dwKX2BK1JowEVXvKemcfw2arNeTe6RHYrs4FomxSVPw
+    - 7bLCyBuFdPFYbBuztRvqrX9e13Dt6mfpoxdnMDhXvZaV
+    - CyUEJ2KvRCDZqPM5PZ7RVznyjsto8zKc5or6CJZJDPda
+    - Goo7uPA1ASVX2Ws4JW1eAjQxBcTtjMdpAHBtPBzi8yN6
+  leader_monitor_refresh_interval_secs: 5
+
+redis:
+  redis_url: "unix:///var/run/redis/redis.sock"
+  queue_key: "exec2_tx_events"
+
+redis_blacklist:
+  redis_url: "unix:///var/run/redis/redis.sock"
+  key_prefix: "/exec/longhold/"
+  ttl_seconds: 7200
+
+metrics_port: 9194

@@ -1,0 +1,71 @@
+use anyhow::{anyhow, Context, Result};
+use async_trait::async_trait;
+use redis::{aio::ConnectionManager, Client};
+use tracing::debug;
+use trading_types::TokenEvent;
+
+use super::traits::RedisPublisher;
+use crate::config::PubsubConfig;
+
+pub struct RedisPubsubPublisher {
+    conn_manager: ConnectionManager,
+    pubsub_config: PubsubConfig,
+}
+
+impl RedisPubsubPublisher {
+    pub async fn new(redis_url: &str, pubsub_config: PubsubConfig) -> Result<Self> {
+        let redis_client = Client::open(redis_url)?;
+        let conn_manager = ConnectionManager::new(redis_client).await?;
+
+        Ok(Self {
+            conn_manager,
+            pubsub_config,
+        })
+    }
+}
+
+#[async_trait]
+impl RedisPublisher for RedisPubsubPublisher {
+    async fn publish(&self, event: TokenEvent) -> Result<()> {
+        let json_str = self.convert_event_format(&event)?;
+        let mut conn = self.conn_manager.clone();
+
+        for channel in &self.pubsub_config.channels {
+            let _: i32 = redis::cmd("PUBLISH")
+                .arg(channel)
+                .arg(&json_str)
+                .query_async(&mut conn)
+                .await
+                .with_context(|| format!("Failed to publish to channel {}", channel))?;
+
+            debug!(
+                channel_name = channel,
+                event_type = get_event_type(&event),
+                "Successfully published event to Redis channel"
+            );
+        }
+
+        Ok(())
+    }
+
+    fn name(&self) -> &str {
+        "RedisPubsubPublisher"
+    }
+}
+
+impl RedisPubsubPublisher {
+    fn convert_event_format(&self, event: &TokenEvent) -> Result<String> {
+        serde_json::to_string(event)
+            .with_context(|| format!("Failed to serialize trade event with payload: {:?}", event))
+            .map_err(|e| anyhow!("{:#?}", e))
+    }
+}
+
+fn get_event_type(event: &TokenEvent) -> &'static str {
+    match event {
+        TokenEvent::Create(_) => "create",
+        TokenEvent::Buy(_) => "buy",
+        TokenEvent::Sell(_) => "sell",
+        TokenEvent::Swap(_) => "swap",
+    }
+}

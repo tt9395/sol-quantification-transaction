@@ -1,0 +1,12 @@
+{{ txn_maker_log_dir }}/*.log {
+    daily
+    rotate 3
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0640 {{ txn_maker_user }} {{ txn_maker_group }}
+    postrotate
+        systemctl kill -s SIGUSR2 txn-maker.service
+    endscript
+}

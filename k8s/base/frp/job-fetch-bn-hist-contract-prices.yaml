@@ -1,0 +1,67 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: fetch-binance-hist-contract-prices-job
+  labels:
+    app: fetch-binance-hist-contract-prices
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      containers:
+      - name: fetcher
+        image: registry.example.invalid/ops-python:latest
+        imagePullPolicy: IfNotPresent
+        command: ["python"]
+        args: ["fetcher/fetcher_cli.py", "binance", "contract-prices", "--mode", "historical", "--days", "5"]
+        env:
+          # traffic to Binance needs to go through a HK proxy
+          - name: HTTP_PROXY
+            value: "http://v2ray-proxy:10808"
+          - name: HTTPS_PROXY
+            value: "http://v2ray-proxy:10808"
+          - name: DB_USER
+            valueFrom:
+              secretKeyRef:
+                name: postgres-secrets
+                key: POSTGRES_USER
+          - name: DB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: postgres-secrets
+                key: POSTGRES_PASSWORD
+          - name: DB_NAME
+            valueFrom:
+              secretKeyRef:
+                name: postgres-secrets
+                key: POSTGRES_DB
+          - name: DB_HOST
+            value: "postgres"  # Replace with your actual postgres service name
+          - name: DB_PORT
+            value: "5432"
+          - name: BINANCE_API_KEY
+            valueFrom:
+              secretKeyRef:
+                name: bn-secrets
+                key: BINANCE_API_KEY
+          - name: BINANCE_API_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: bn-secrets
+                key: BINANCE_API_SECRET
+          - name: OKX_API_KEY
+            valueFrom:
+              secretKeyRef:
+                name: bn-secrets
+                key: OKX_API_KEY
+          - name: OKX_API_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: bn-secrets
+                key: OKX_API_SECRET
+          - name: OKX_PASSPHRASE
+            valueFrom:
+              secretKeyRef:
+                name: bn-secrets
+                key: OKX_PASSPHRASE
+      restartPolicy: Never

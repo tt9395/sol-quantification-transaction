@@ -1,0 +1,30 @@
+.aider*
+.env
+.envrc
+.DS_Store
+.venv
+.cargo/
+**/__pycache__/
+*.log
+
+# secrets and sensitive config
+k8s/k3s.yaml
+**_secret.yaml
+**/*secret*.yaml
+**/secret.yaml
+ansible/group_vars/all/secrets.yml
+ansible/inventory/host_vars/*.yml
+*.pem
+*.key
+*.age
+*.sops.yaml
+
+# rust
+**/target
+
+# dataset for training model locally
+dataset/
+model/
+
+ansible/.cache
+dashboard/vendor

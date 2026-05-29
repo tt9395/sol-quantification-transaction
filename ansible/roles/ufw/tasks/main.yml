@@ -1,0 +1,54 @@
+- name: Ensure UFW is installed
+  apt:
+    name: ufw
+    state: present
+    update_cache: yes
+  become: true
+
+- name: Reset UFW to default state
+  ufw:
+    state: reset
+  become: true
+  when: ufw_reset_before_rules | default(false)
+
+- name: Set default UFW policies
+  ufw:
+    direction: "{{ item.direction }}"
+    policy: "{{ item.policy }}"
+  with_items:
+    - { direction: 'incoming', policy: "{{ ufw_default_incoming_policy | default('deny') }}" }
+    - { direction: 'outgoing', policy: "{{ ufw_default_outgoing_policy | default('allow') }}" }
+    - { direction: 'routed', policy: "{{ ufw_default_routed_policy | default('deny') }}" }
+  become: true
+
+- name: Configure UFW rules
+  ufw:
+    rule: "{{ item.rule | default('allow') }}"
+    port: "{{ item.port | default(omit) }}"
+    proto: "{{ item.proto | default(omit) }}"
+    src: "{{ item.src | default(omit) }}"
+    dest: "{{ item.dest | default(omit) }}"
+    interface: "{{ item.interface | default(omit) }}"
+    direction: "{{ item.direction | default(omit) }}"
+    from_ip: "{{ item.from_ip | default(omit) }}"
+    to_ip: "{{ item.to_ip | default(omit) }}"
+    from_port: "{{ item.from_port | default(omit) }}"
+    to_port: "{{ item.to_port | default(omit) }}"
+    comment: "{{ item.comment | default(omit) }}"
+  with_items: "{{ ufw_rules }}"
+  become: true
+
+- name: Enable UFW and ensure it starts on boot
+  ufw:
+    state: enabled
+  become: true
+
+- name: Check UFW status
+  command: ufw status verbose
+  register: ufw_status
+  changed_when: false
+  become: true
+
+- name: Display UFW status
+  debug:
+    var: ufw_status.stdout_lines

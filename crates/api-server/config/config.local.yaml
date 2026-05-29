@@ -1,0 +1,12 @@
+clickhouse:
+  url: "http://localhost:18123"
+  user: "default"
+  password: ""
+  db: "solana"
+  batch_size: 128
+
+metrics:
+  port: 9199
+
+bind_url: "127.0.0.1:8080"
+base_path: "/trade-data"

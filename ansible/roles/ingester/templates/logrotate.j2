@@ -1,0 +1,12 @@
+{{ ingester_log_dir }}/*.log {
+    daily
+    rotate 3
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0640 {{ ingester_user }} {{ ingester_group }}
+    postrotate
+        systemctl kill -s SIGUSR2 ingester.service
+    endscript
+}

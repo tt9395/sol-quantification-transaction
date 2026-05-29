@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trade-data-api
+  labels:
+    app: trade-data-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: trade-data-api
+  template:
+    metadata:
+      labels:
+        app: trade-data-api
+    spec:
+      containers:
+      - name: trade-data-api
+        image: registry.example.invalid/tda:prod
+        imagePullPolicy: Always
+        command: ["/usr/local/bin/api-server"]
+        args:
+          - "-c"
+          - "/app/config.yaml"
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 9199
+          name: metrics
+        env:
+        - name: RUST_LOG
+          value: "info"
+        volumeMounts:
+        - name: config
+          mountPath: /app
+          readOnly: true
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+        livenessProbe:
+          httpGet:
+            path: /trade-data/healthcheck
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 30
+          timeoutSeconds: 3
+        readinessProbe:
+          httpGet:
+            path: /trade-data/healthcheck
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 3
+      volumes:
+      - name: config
+        configMap:
+          name: trade-data-api-config

@@ -1,0 +1,18 @@
+[Unit]
+Description=Sniper Bot Service ({{ instance_name }})
+After=network.target
+
+[Service]
+Type=simple
+User={{ sniper_user }}
+Group={{ sniper_group }}
+EnvironmentFile={{ sniper_config_dir }}/environment-{{ instance_name }}
+ExecStart=/usr/local/bin/sniper-{{ instance_name }} {{ sniper_config_dir }}/{{ instance_config }} # Use instance-specific binary
+WorkingDirectory={{ sniper_config_dir }}
+Restart=always
+RestartSec=5
+StandardOutput=append:{{ sniper_log_dir }}/sniper-{{ instance_name }}.log
+StandardError=append:{{ sniper_log_dir }}/sniper-{{ instance_name }}.error.log
+
+[Install]
+WantedBy=multi-user.target

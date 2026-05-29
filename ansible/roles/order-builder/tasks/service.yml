@@ -1,0 +1,28 @@
+---
+- name: Install systemd service unit for each defined instance
+  ansible.builtin.template:
+    src: order-builder.service.j2
+    dest: "/etc/systemd/system/txn-maker-{{ item.name }}.service"
+    mode: '0644'
+  vars:
+    instance_name: "{{ item.name }}"
+    instance_config: "{{ item.config }}"
+    instance_binary_path: "{{ txn_maker_bin_dir }}/txn_maker_{{ item.name }}"
+  loop: "{{ txn_maker_instances | default([]) }}"
+  loop_control:
+    loop_var: item
+  when: target_instance_name is defined and item.name == target_instance_name
+  notify: "restart targeted txn-maker service"
+  register: template_service_result
+
+- name: Ensure targeted txn-maker service is enabled (and reload daemon if template changed)
+  ansible.builtin.systemd:
+    name: "txn-maker-{{ item.name }}"
+    enabled: yes
+    daemon_reload: "{{ template_service_result.changed }}"
+  loop: "{{ txn_maker_instances | default([]) }}"
+  loop_control:
+    loop_var: item
+  when:
+    - target_instance_name is defined
+    - item.name == target_instance_name

@@ -1,0 +1,7 @@
+---
+- name: restart targeted txn-maker service
+  ansible.builtin.systemd:
+    name: "txn-maker-{{ target_instance_name }}"
+    state: restarted
+    daemon_reload: yes
+  when: target_instance_name is defined and target_instance_name != ""

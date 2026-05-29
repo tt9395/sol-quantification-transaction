@@ -1,0 +1,14 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sample-exporter
+  labels:
+    app: sample-exporter
+spec:
+  template:
+    spec:
+      containers:
+      - name: exporter
+        env:
+        - name: TARGET_DATE
+          value: "2025-01-07"

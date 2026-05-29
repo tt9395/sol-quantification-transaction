@@ -1,0 +1,27 @@
+[package]
+name = "ws-pusher"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = { version = "1.0.98", features = ["backtrace"] }
+clap = { version = "4.5.39", features = ["derive", "env"] }
+futures = "0.3.31"
+futures-channel = "0.3.31"
+futures-util = "0.3.31"
+prometheus = { version = "0.14.0", features = ["process", "procfs", "push", "reqwest"] }
+redis = { version = "0.31.0", features = ["aio", "cluster-async", "connection-manager", "tokio-comp"] }
+ring = { version = "0.17.14", features = ["std"] }
+rustls = { version = "0.23.27", features = ["brotli", "ring", "zlib"] }
+serde = { version = "1.0.219", features = ["derive"] }
+serde_json = { version = "1.0.140", features = ["float_roundtrip"] }
+serde_yml = "0.0.12"
+tokio = { version = "1.45.1", features = ["full"] }
+tokio-rustls = { version = "0.26.2", features = ["ring"] }
+tokio-tungstenite = { version = "0.26.2", features = ["rustls", "tokio-rustls", "url", "webpki-roots"] }
+tracing = { version = "0.1.41", features = ["async-await"] }
+tracing-subscriber = { version = "0.3.19", features = ["serde", "json", "chrono", "time", "env-filter"] }
+trading_types = { path = "../trading_types" }
+uuid = { version = "1.17.0", features = ["v4"] }
+warp = { version = "0.3.7", features = ["async-compression", "compression", "tls"] }
+# wtx = { version = "0.34.0", features = ["argon2", "base64", "borsh", "database", "flate2", "http", "http-server-framework", "http-session", "http2", "memchr", "nightly", "pool", "portable-atomic", "postgres", "quick-protobuf", "rustls", "serde", "serde_json", "serde_urlencoded", "simdutf8", "tokio-rustls", "tracing", "tracing-subscriber", "uuid", "web-socket", "web-socket-handshake", "webpki-roots"] }

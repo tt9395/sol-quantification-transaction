@@ -1,0 +1,149 @@
+ANSIBLE_CMD := "ansible-playbook --vault-password-file /etc/ansible_passwd -i inventory/production site.yml"
+SNIPER_VERSION_ARG := if env_var_or_default('SNIPER_VERSION', '') != '' { '-e sniper_version="' + env_var('SNIPER_VERSION') + '"' } else { '' }
+TX_SUB_VERSION_ARG := if env_var_or_default('TX_SUB_VERSION', '') != '' { '-e tx_sub_version="' + env_var('TX_SUB_VERSION') + '"' } else { '' }
+
+edit-vault:
+    ansible-vault edit --vault-password-file=/etc/ansible_passwd group_vars/all/secrets.yml
+
+init-vault:
+    cp group_vars/all/secrets.example.yml group_vars/all/secrets.yml
+    ansible-vault encrypt --vault-password-file=/etc/ansible_passwd group_vars/all/secrets.yml
+
+common:
+    {{ ANSIBLE_CMD }} --tags common
+
+setup:
+    {{ ANSIBLE_CMD }} --tags setup
+
+prometheus:
+    {{ ANSIBLE_CMD }} --tags prometheus
+
+grafana:
+    {{ ANSIBLE_CMD }} --tags grafana
+
+tx-sub-staging:
+    {{ ANSIBLE_CMD }} {{ TX_SUB_VERSION_ARG }} --tags tx-sub-staging
+
+tx-sub-prod:
+    {{ ANSIBLE_CMD }} {{ TX_SUB_VERSION_ARG }} --tags tx-sub-prod
+
+sniper-staging:
+    {{ ANSIBLE_CMD }} {{ SNIPER_VERSION_ARG }} --tags sniper-staging
+
+sniper-exp:
+    {{ ANSIBLE_CMD }} {{ SNIPER_VERSION_ARG }} --tags sniper-exp
+
+sniper-prod:
+    {{ ANSIBLE_CMD }} {{ SNIPER_VERSION_ARG }} --tags sniper-prod
+
+sniper-longhold:
+    {{ ANSIBLE_CMD }} {{ SNIPER_VERSION_ARG }} --tags sniper-longhold
+
+# Usage: just deploy-txn-maker staging
+# Usage: just deploy-txn-maker prod
+deploy-txn-maker instance:
+    # Pass the instance name as an extra variable 'target_instance_name'
+    # Target the role using the generic 'txn-maker' tag
+    {{ ANSIBLE_CMD }} --tags txn-maker -e target_instance_name={{instance}}
+
+redis:
+    {{ ANSIBLE_CMD }} --tags redis
+
+alloy:
+    {{ ANSIBLE_CMD }} --tags alloy
+
+loki:
+    {{ ANSIBLE_CMD }} --tags loki
+
+ssh-access:
+    {{ ANSIBLE_CMD }} --tags ssh-access
+
+edge-b-ufw:
+    {{ ANSIBLE_CMD }} --tags edge-b-ufw
+
+ingester:
+    {{ ANSIBLE_CMD }} --tags ingester 
+
+# == Versioning ==
+
+# Usage:
+#   just tag-release <component>             # Auto-bumps patch version (e.g., component-0.1.0 -> component-0.1.1)
+#   just tag-release <component> <version>   # Sets specific version (e.g., component 1.0.0)
+# Examples:
+#   just tag-release txn-maker
+#   just tag-release sniper 1.0.0
+#   just tag-release common 0.5.2
+tag-release component version='':
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    _component="{{ component }}"
+    _specific_version="{{ version }}"
+
+    if [[ -z "$_component" ]]; then
+        echo "Error: Component name is required."
+        echo "Usage: just tag-release <component> [version]"
+        exit 1
+    fi
+
+    TAG_PREFIX="${_component}-"
+
+    # --- Determine the next version ---
+    if [[ -n "$_specific_version" ]]; then
+        # Use the specified version after basic validation
+        if ! [[ "$_specific_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Error: Invalid version format '$_specific_version'. Use MAJOR.MINOR.PATCH (e.g., 1.0.0)."
+            exit 1
+        fi
+        NEW_VERSION=$_specific_version
+        echo "Using specified version: $NEW_VERSION"
+    else
+        # Find the latest tag and bump the patch version
+        LATEST_TAG=$(git tag --list "${TAG_PREFIX}*" --sort=version:refname | tail -n 1)
+
+        if [[ -z "$LATEST_TAG" ]]; then
+            echo "No existing tags found for component '$_component'. Starting with 0.1.0."
+            NEW_VERSION="0.1.0"
+        else
+            echo "Latest tag found: $LATEST_TAG"
+            # Remove prefix to get version number
+            LATEST_VERSION_NUM=${LATEST_TAG#"$TAG_PREFIX"}
+            # Split into parts
+            IFS='.' read -r -a VERSION_PARTS <<< "$LATEST_VERSION_NUM"
+            MAJOR=${VERSION_PARTS[0]}
+            MINOR=${VERSION_PARTS[1]}
+            PATCH=${VERSION_PARTS[2]}
+            # Increment patch version
+            NEW_PATCH=$((PATCH + 1))
+            NEW_VERSION="${MAJOR}.${MINOR}.${NEW_PATCH}"
+            echo "Calculated next version: $NEW_VERSION"
+        fi
+    fi
+
+    # --- Create and push the tag ---
+    NEW_TAG_NAME="${TAG_PREFIX}${NEW_VERSION}"
+
+    echo "Preparing to tag $_component as $NEW_TAG_NAME"
+
+    # Check if tag already exists locally or remotely
+    if git rev-parse "$NEW_TAG_NAME" >/dev/null 2>&1; then
+        echo "Error: Tag '$NEW_TAG_NAME' already exists locally."
+        exit 1
+    fi
+    # Optional: Check remote - might be slow
+    # if git ls-remote --tags origin | grep -q "refs/tags/$NEW_TAG_NAME$"; then
+    #     echo "Error: Tag '$NEW_TAG_NAME' already exists on remote 'origin'."
+    #     exit 1
+    # fi
+
+
+    # Confirmation prompt
+    read -p "Create and push tag '$NEW_TAG_NAME'? (y/N): " confirm && [[ $confirm == [yY] ]] || exit 0
+
+    echo "Creating tag '$NEW_TAG_NAME'..."
+    git tag "$NEW_TAG_NAME"
+
+    echo "Pushing tag '$NEW_TAG_NAME' to origin..."
+    git push origin "$NEW_TAG_NAME"
+
+    echo "Successfully tagged and pushed $NEW_TAG_NAME"

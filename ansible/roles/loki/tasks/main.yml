@@ -1,0 +1,47 @@
+---
+- name: Install required packages
+  ansible.builtin.package:
+    name:
+      - docker
+      - docker-compose
+      - python3-docker
+    state: present
+
+- name: Create directory for Grafana Loki
+  ansible.builtin.file:
+    path: "{{ loki_install_dir }}"
+    state: directory
+    mode: '0755'
+    owner: grafana 
+    group: grafana
+
+- name: Create Docker Compose file for Grafana Loki
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ loki_install_dir }}/docker-compose.yml"
+    owner: grafana 
+    group: grafana
+    mode: '0644'
+  notify: Restart Grafana Loki
+
+- name: Create Loki configuration file
+  ansible.builtin.template:
+    src: loki.yaml.j2
+    dest: "{{ loki_install_dir }}/loki.yaml"
+    owner: grafana 
+    group: grafana
+    mode: '0644'
+  notify: Restart Grafana Loki
+
+- name: Create systemd service file
+  ansible.builtin.template:
+    src: loki-docker.service.j2
+    dest: /etc/systemd/system/grafana-loki.service
+    mode: '0644'
+  notify: Reload systemd
+
+- name: Start and enable Grafana Loki service
+  ansible.builtin.systemd:
+    name: grafana-loki
+    state: started
+    enabled: yes

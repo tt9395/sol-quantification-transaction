@@ -1,0 +1,47 @@
+---
+alloy_install_dir: /opt/grafana/alloy
+alloy_port: 3200
+alloy_image: grafana/alloy:latest
+
+# Loki Configuration
+loki_remote_write_url: "http://loki:3100/loki/api/v1/push"
+loki_remote_write_auth_enabled: false
+loki_remote_write_tls_enabled : false
+
+# Log Scraping Jobs
+loki_scrape_jobs:
+  - job_name: tx_sub
+    targets:
+      - path: /var/log/tx-sub/tx-sub-primary.log
+        labels:
+          job: "tx-sub-logs"
+
+  - job_name: exec_staging
+    targets:
+      - path: /var/log/sniper/sniper-staging.log
+        labels:
+          job: "sniper"
+          env: staging
+
+  - job_name: exec_exp
+    targets:
+      - path: /var/log/sniper/sniper-exp.log
+        labels:
+          job: "sniper"
+          env: "exp"
+
+  - job_name: exec_prod
+    targets:
+      - path: /var/log/sniper/sniper-prod.log
+        labels:
+          job: "sniper"
+          env: "prod"
+
+  - job_name: exec_longhold
+    targets:
+      - path: /var/log/sniper/sniper-longhold.log
+        labels:
+          job: "sniper"
+          env: "longhold"
+
+alloy_scrape_jobs: []

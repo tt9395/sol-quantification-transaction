@@ -1,0 +1,16 @@
+[Unit]
+Description=Txn Maker Service {{ instance_name }}
+After=network.target
+
+[Service]
+Type=simple
+User={{ txn_maker_user }}
+Group={{ txn_maker_group }}
+ExecStart={{ instance_binary_path }} -c {{ txn_maker_config_dir }}/{{ instance_config }}
+Restart=always
+RestartSec=5
+StandardOutput=append:{{ txn_maker_log_dir }}/txn-maker-{{ instance_name }}.log
+StandardError=append:{{ txn_maker_log_dir }}/txn-maker-{{ instance_name }}.error.log
+
+[Install]
+WantedBy=multi-user.target

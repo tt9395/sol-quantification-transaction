@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: CronWorkflow
+metadata:
+  name: token-copycat-features
+  labels:
+    app: token-copycat-features
+spec:
+  schedule: "*/1 * * * *"  # Every 30 seconds
+  concurrencyPolicy: Replace  # Replace any existing running workflow
+  workflowSpec:
+    entrypoint: generate-features
+    templates:
+    - name: generate-features
+      container:
+        image: registry.example.invalid/ops-python:latest
+        command: [python]
+        args: ["event_flow/token_copycat_features_job.py"]
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        env:
+          - name: DB_USER
+            valueFrom:
+              secretKeyRef:
+                name: postgres-secrets
+                key: POSTGRES_USER
+          - name: DB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: postgres-secrets
+                key: POSTGRES_PASSWORD
+          - name: DB_NAME
+            valueFrom:
+              secretKeyRef:
+                name: postgres-secrets
+                key: POSTGRES_DB
+          - name: DB_HOST
+            value: "postgres"
+          - name: DB_PORT
+            value: "5432"

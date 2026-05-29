@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: timescale
+  labels:
+    app: timescale
+spec:
+  selector:
+    app: timescale
+  ports:
+  - port: 5432
+    targetPort: 5432
+    nodePort: 30433
+  type: NodePort

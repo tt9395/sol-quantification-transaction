@@ -1,0 +1,157 @@
+load('ext://uibutton', 'cmd_button', 'text_input', 'bool_input', 'location')
+
+def backtest_ui():
+    """Adds a custom UI button to run backtest command with configurable parameters"""
+    
+    # Create input fields for each parameter with default values
+    pattern_obs_window = text_input(
+        name='PATTERN_OBS_WINDOW',
+        label='Pattern Observation Window',
+        default='500'
+    )
+    copycat_threshold = text_input(
+        name='COPYCAT_THRESHOLD',
+        label='Copycat Threshold',
+        default='5'
+    )
+    token_early_window = text_input(
+        name='TOKEN_EARLY_WINDOW',
+        label='Token Analysis Early Window',
+        default='5'
+    )
+    token_obs_window = text_input(
+        name='TOKEN_OBS_WINDOW',
+        label='Token Analysis Observation Window',
+        default='30'
+    )
+    symbol_active_window = text_input(
+        name='SYMBOL_ACTIVE_WINDOW',
+        label='Token Selection Symbol Active Window',
+        default='900'
+    )
+    analysis_retention = text_input(
+        name='ANALYSIS_RETENTION',
+        label='Token Selection Analysis Retention',
+        default='1800'
+    )
+    # ML filter parameters
+    ml_endpoint = text_input(
+        name='ML_ENDPOINT',
+        label='ML Endpoint URL (ml only)',
+        default='http://localhost:8000/predict'
+    )
+    probability_threshold = text_input(
+        name='PROBABILITY_THRESHOLD',
+        label='Probability Threshold (ml only)',
+        default='0.8'
+    )
+    metrics_obs_window = text_input(
+        name='METRICS_OBS_WINDOW',
+        label='Metrics Observation Window',
+        default='30'
+    )
+    metrics_flush_window = text_input(
+        name='METRICS_FLUSH_WINDOW',
+        label='Metrics Flush Window',
+        default='800'
+    )
+    pnl_threshold = text_input(
+        name='PNL_THRESHOLD',
+        label='PnL Threshold (e.g. 0.5 for 50%)',
+        default='0.5'
+    )
+    stop_loss_threshold = text_input(
+        name='STOP_LOSS_THRESHOLD',
+        label='Stop Loss Threshold (e.g. 0.2 for 20%)',
+        default='0.2'
+    )
+    slippage = text_input(
+        name='SLIPPAGE',
+        label='Slippage Percentage (e.g. 0.03 for 3%)',
+        default='0.03'
+    )
+    timer_frequency = text_input(
+        name='TIMER_FREQUENCY',
+        label='Timer Frequency (seconds)',
+        default='5'
+    )
+    start_time = text_input(
+        name='START_TIME',
+        label='Start Time (YYYY-MM-DDTHH:MM:SS-TZ)',
+        default='2024-12-12T16:00:00-0500'
+    )
+    end_time = text_input(
+        name='END_TIME',
+        label='End Time (YYYY-MM-DDTHH:MM:SS-TZ)',
+        default='2024-12-12T22:00:00-0500'
+    )
+    
+    database_url = text_input(
+        name='DATABASE_URL',
+        label='Database URL',
+        default='postgres://backtest:backtest@oracle:30432/ops_core'
+    )
+    
+    rust_log = text_input(
+        name='RUST_LOG',
+        label='Rust Log Level',
+        default='info'
+    )
+    
+    persist_selections = bool_input(
+        name='PERSIST_SELECTIONS',
+        label='Persist Selections',
+        default=False,
+        true_string="true",
+        false_string="false"
+    )
+    
+    # Build the command template with environment variable references
+    backtest_cmd = '''export RUST_LOG="${RUST_LOG}" && ./target/debug/trade_server backtest \
+        --pattern-observation-window "${PATTERN_OBS_WINDOW}" \
+        --copycat-threshold "${COPYCAT_THRESHOLD}" \
+        --token-analysis-early-window "${TOKEN_EARLY_WINDOW}" \
+        --token-analysis-observation-window "${TOKEN_OBS_WINDOW}" \
+        --token-selection-symbol-active-window "${SYMBOL_ACTIVE_WINDOW}" \
+        --token-selection-analysis-retention "${ANALYSIS_RETENTION}" \
+        --metrics-observation-window "${METRICS_OBS_WINDOW}" \
+        --metrics-flush-window "${METRICS_FLUSH_WINDOW}" \
+        --pnl-threshold "${PNL_THRESHOLD}" \
+        --stop-loss-threshold "${STOP_LOSS_THRESHOLD}" \
+        --buy-slippage "${SLIPPAGE}" \
+        --sell-slippage "${SLIPPAGE}" \
+        --timer-frequency "${TIMER_FREQUENCY}" \
+        --start-time "${START_TIME}" \
+        --end-time "${END_TIME}" \
+        $([ "${PERSIST_SELECTIONS}" = "true" ] && echo "--persist-selections") \
+        ml \
+        --endpoint "${ML_ENDPOINT}" \
+        --probability-threshold "${PROBABILITY_THRESHOLD}" | tee backtest.log'''
+    
+    cmd_button(
+        name='Run Backtest',
+        text='Run Backtest',
+        argv=['/bin/sh', '-c', backtest_cmd.strip()],
+        resource='compile-exec-hub',
+        inputs=[
+            pattern_obs_window,
+            copycat_threshold,
+            token_early_window,
+            token_obs_window,
+            symbol_active_window,
+            analysis_retention,
+            metrics_obs_window,
+            metrics_flush_window,
+            pnl_threshold,
+            stop_loss_threshold,
+            slippage,
+            timer_frequency,
+            start_time,
+            end_time,
+            persist_selections,
+            ml_endpoint,
+            probability_threshold,
+            database_url,
+            rust_log
+        ]
+    )

@@ -1,0 +1,13 @@
+# Trade Data API Kubernetes deployment
+trade-data-api-diff env="dev":
+    kubectl diff -k overlays/{{env}} -l app=trade-data-api
+
+trade-data-api-apply env="dev":
+    kubectl apply -koverlays/{{env}} -l app=trade-data-api
+
+# WS Pusher Kubernetes deployment
+ws-pusher-diff env="dev":
+    kubectl diff -k overlays/{{env}} -l app=ws-pusher
+
+ws-pusher-apply env="dev":
+    kubectl apply -k overlays/{{env}} -l app=ws-pusher

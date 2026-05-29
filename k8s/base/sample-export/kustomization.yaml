@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- sample-exporter.yaml
+- sample-exporter-daily.yaml
+- dataset-exporter.yaml
+- seed-event-exporter-daily.yaml
+- sample-labeler.yaml
+- sample-labeler-daily.yaml
+- trade-event-truncate.yaml

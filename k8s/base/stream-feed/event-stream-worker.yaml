@@ -1,0 +1,96 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: event-stream-worker
+  labels:
+    app: event-stream-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: event-stream-worker
+  template:
+    metadata:
+      labels:
+        app: event-stream-worker
+    spec:
+      initContainers:
+      - name: wait-for-db
+        image: postgres:13
+        command:
+          - sh
+          - -c
+          - |
+            until pg_isready -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER";
+            do
+              echo "waiting for database"
+              sleep 2
+            done
+        env:
+          - name: DB_USER
+            valueFrom:
+              secretKeyRef:
+                name: postgres-secrets
+                key: POSTGRES_USER
+          - name: DB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: postgres-secrets
+                key: POSTGRES_PASSWORD
+          - name: DB_NAME
+            valueFrom:
+              secretKeyRef:
+                name: postgres-secrets
+                key: POSTGRES_DB
+          - name: DB_HOST
+            value: "postgres"
+          - name: DB_PORT
+            value: "5432"
+      containers:
+      - name: event-stream-worker
+        image:  event-stream-worker:latest
+        command: ["python"]
+        args: ["event_flow/event_stream_main.py"]
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "100Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+        env:
+          - name: CALLSTATIC_API_KEY
+            valueFrom:
+              secretKeyRef:
+                name: callstatic-secrets
+                key: CALLSTATIC_API_KEY
+          - name: DB_USER
+            valueFrom:
+              secretKeyRef:
+                name: postgres-secrets
+                key: POSTGRES_USER
+          - name: DB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: postgres-secrets
+                key: POSTGRES_PASSWORD
+          - name: DB_NAME
+            valueFrom:
+              secretKeyRef:
+                name: postgres-secrets
+                key: POSTGRES_DB
+          - name: DB_HOST
+            value: "postgres"
+          - name: DB_PORT
+            value: "5432"
+          - name: REDIS_HOST
+            value: "redis"
+          - name: REDIS_PORT
+            value: "6379"
+        volumeMounts:
+          - name: output-volume
+            mountPath: /usr/share/nginx/html
+      volumes:
+      - name: output-volume
+        persistentVolumeClaim:
+          claimName: sample-export-pvc

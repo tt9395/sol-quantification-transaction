@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: trade-data-api-config
+  labels:
+    app: trade-data-api
+data:
+  config.yaml: |
+    clickhouse:
+      url: "http://64.62.142.226:18123"
+      user: "default"
+      password: ""
+      db: "solana"
+      batch_size: 128
+
+    metrics:
+      port: 9199
+
+    bind_url: "0.0.0.0:8080"
+    base_path: "/trade-data"

@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- job-fetch-bn-instrument.yaml
+- job-fetch-bn-hist-funding-rates.yaml
+- job-fetch-bn-hist-mark-price.yaml
+- job-fetch-bn-hist-contract-prices.yaml
+- job-fetch-okx-instrument.yaml
+- job-fetch-okx-hist-funding-rates.yaml
+- job-fetch-okx-hist-mark-price.yaml
+- job-fetch-okx-hist-contract-prices.yaml

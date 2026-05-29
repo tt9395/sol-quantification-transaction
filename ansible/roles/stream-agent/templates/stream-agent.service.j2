@@ -1,0 +1,18 @@
+[Unit]
+Description=Tx Subscription Service ({{ instance_name }})
+After=network.target
+
+[Service]
+Type=simple
+User={{ tx_sub_user }}
+Group={{ tx_sub_group }}
+EnvironmentFile={{ tx_sub_config_dir }}/environment
+ExecStart=/usr/local/bin/tx_sub -c {{ tx_sub_config_dir }}/{{ instance_config }}
+WorkingDirectory={{ tx_sub_config_dir }}
+Restart=always
+RestartSec=5
+StandardOutput=append:{{ tx_sub_log_dir }}/tx-sub-{{ instance_name }}.log
+StandardError=append:{{ tx_sub_log_dir }}/tx-sub-{{ instance_name }}.error.log
+
+[Install]
+WantedBy=multi-user.target

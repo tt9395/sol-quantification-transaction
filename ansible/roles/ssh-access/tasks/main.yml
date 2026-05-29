@@ -1,0 +1,52 @@
+- name: Ensure required packages are installed
+  apt:
+    name: openssh-server
+    state: present
+    update_cache: yes
+  become: true
+
+- name: Ensure SSH service is running and enabled
+  service:
+    name: ssh
+    state: started
+    enabled: yes
+  become: true
+
+- name: Create users and add SSH keys
+  block:
+    - name: Ensure user exists
+      user:
+        name: "{{ item.username }}"
+        state: "{{ item.state | default('present') }}"
+        shell: /bin/bash
+        create_home: yes
+        groups: sudo
+        append: yes
+      loop: "{{ ssh_users }}"
+
+    - name: Ensure .ssh directory exists
+      file:
+        path: "/home/{{ item.username }}/.ssh"
+        state: directory
+        mode: '0700'
+        owner: "{{ item.username }}"
+        group: "{{ item.username }}"
+      loop: "{{ ssh_users }}"
+
+    - name: Add SSH public keys to authorized_keys
+      authorized_key:
+        user: "{{ item.username }}"
+        state: "{{ item.state | default('present') }}"
+        key: "{{ item.ssh_key }}"
+      loop: "{{ ssh_users }}"
+
+    - name: Add sudoers configuration
+      lineinfile:
+        path: /etc/sudoers.d/{{ item.username }}
+        line: "{{ item.username }} ALL=(ALL) NOPASSWD: ALL"
+        create: yes
+        mode: '0440'
+        validate: 'visudo -cf %s'
+      loop: "{{ ssh_users }}"
+
+  become: true

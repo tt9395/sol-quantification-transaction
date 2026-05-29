@@ -1,0 +1,4 @@
+ufw_default_incoming_policy: deny
+ufw_default_outgoing_policy: allow
+ufw_default_routed_policy: deny
+ufw_reset_before_rules: true

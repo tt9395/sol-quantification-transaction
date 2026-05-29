@@ -1,0 +1,8 @@
+websocket:
+  listen_addr: localhost:12939
+  base_path: "/ws-pusher"
+  enable_special_subscriptions: true  # Enable for local testing
+redis:
+  url: "redis://127.0.0.1:6379"
+  channels:
+    - name: "/tx_sub/trades/pubsub"

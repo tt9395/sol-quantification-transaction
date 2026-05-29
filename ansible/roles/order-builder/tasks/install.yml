@@ -1,0 +1,38 @@
+---
+- name: Ensure base directories exist (run once per host)
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ txn_maker_user }}"
+    group: "{{ txn_maker_group }}"
+    mode: '0755'
+  loop:
+    - "{{ txn_maker_build_dir }}"
+    - "{{ txn_maker_config_dir }}"
+    - "{{ txn_maker_log_dir }}"
+  run_once: true
+
+- name: Include and process target txn-maker instance tasks
+  ansible.builtin.include_tasks: _install_instance.yml
+  when:
+    - target_instance_name is defined
+    - txn_maker_instances is defined
+    - item.name == target_instance_name
+  loop: "{{ txn_maker_instances | default([]) }}" # Use default filter for robustness
+  loop_control:
+    loop_var: item
+
+- name: Fail if target instance was specified but not found in host vars
+  ansible.builtin.fail:
+    msg: "Target instance '{{ target_instance_name }}' was specified but not found in txn_maker_instances for this host."
+  when:
+    - target_instance_name is defined
+    - txn_maker_instances is defined
+    - target_instance_name not in (txn_maker_instances | map(attribute='name') | list)
+
+- name: Warn if target instance was specified but no instances defined
+  ansible.builtin.debug:
+    msg: "Warning: Target instance '{{ target_instance_name }}' was specified, but txn_maker_instances is not defined or empty for this host."
+  when:
+    - target_instance_name is defined
+    - txn_maker_instances is not defined or txn_maker_instances | length == 0

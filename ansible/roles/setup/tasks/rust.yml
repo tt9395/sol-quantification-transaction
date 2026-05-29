@@ -1,0 +1,49 @@
+---
+# - name: Install build dependencies
+#   ansible.builtin.apt:
+#     name:
+#       - build-essential 
+#       - pkg-config
+#       - libssl-dev      
+#       - curl
+#       - ca-certificates
+#     state: present
+#     update_cache: yes
+    
+- name: Download rustup installer
+  ansible.builtin.get_url:
+    url: https://sh.rustup.rs
+    dest: /tmp/rustup.sh
+    mode: '0755'
+    force: yes
+
+- name: Install rustup and toolchain
+  ansible.builtin.shell: |
+    export RUSTUP_HOME={{ rustup_home }}
+    export CARGO_HOME={{ cargo_home }}
+    /tmp/rustup.sh -y --default-toolchain {{ rust_version }}
+  args:
+    creates: "{{ cargo_home }}/bin/rustc"
+
+- name: Add Cargo bin to system-wide PATH
+  ansible.builtin.copy:
+    dest: /etc/profile.d/cargo-path.sh
+    content: |
+      export RUSTUP_HOME={{ rustup_home }}
+      export CARGO_HOME={{ cargo_home }}
+      export PATH="{{ cargo_home }}/bin:$PATH"
+    mode: '0644'
+
+- name: Set default Rust toolchain
+  ansible.builtin.command:
+    cmd: rustup default {{ rust_version }}
+  environment:
+    PATH: "/usr/local/cargo/bin:{{ ansible_env.PATH }}"
+  register: rustup_result
+  changed_when: rustup_result.rc == 0
+  ignore_errors: false
+
+- name: Clean up rustup installer
+  ansible.builtin.file:
+    path: /tmp/rustup.sh
+    state: absent

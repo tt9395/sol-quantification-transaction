@@ -1,0 +1,16 @@
+aggregator:
+  intervals: [1000, 5000, 15000, 60000]
+  timing_mode: wall_clock  # Options: slot, wall_clock
+  max_age_seconds: 3600
+
+metrics:
+  port: 12939
+
+redis:
+  url: unix:///var/run/redis/redis-server.sock
+  channels:
+    - name: token_ev_edge_b
+    - name: token_ev_edge_a
+  pub_method: pub_sub            #  the method used to publish klines to Redis.
+                                 #  Options: pub_sub, streams
+  pub_streams_maxlen: 1000       #  Optional, defaults to 64k msgs, set to 0 for unlimited.

@@ -1,0 +1,4 @@
+ssh_users:
+  - username: chen
+    state: present
+    ssh_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICOpuLkmOzzXQc1L3U5dC1rxKADNe1+h6wzpOc1WyogG chens_cs@hotmail.com"

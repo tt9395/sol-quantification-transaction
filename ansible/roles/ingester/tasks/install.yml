@@ -1,0 +1,44 @@
+---
+- name: Create required directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ ingester_user }}"
+    group: "{{ ingester_group }}"
+    mode: '0755'
+  loop:
+    - "{{ ingester_build_dir }}"
+    - "{{ ingester_config_dir }}"
+    - "{{ ingester_log_dir }}"
+
+- name: Clone/update ingester repository
+  ansible.builtin.git:
+    repo: "{{ ingester_repo }}"
+    dest: "{{ ingester_build_dir }}"
+    version: "{{ ingester_version }}"
+    accept_hostkey: yes
+    force: yes
+  become: yes
+  become_user: "{{ ingester_user }}"
+  register: git_clone
+
+- name: Increase file descriptor limit temporarily for build
+  ansible.builtin.shell: ulimit -n 10000 && just release
+  args:
+    chdir: "{{ ingester_build_dir }}"
+  environment:
+    PATH: "/usr/local/cargo/bin:{{ ansible_env.PATH }}"
+    CARGO_HOME: "/usr/local/cargo"
+    RUSTUP_HOME: "/usr/local/rustup"
+    RUSTUP_TOOLCHAIN: "nightly"
+  register: build_result
+  changed_when: build_result.rc == 0
+
+- name: Install binary
+  ansible.builtin.copy:
+    src: "{{ ingester_build_dir }}/target/release/ingester"
+    dest: "/usr/local/bin/ingester"
+    mode: '0755'
+    remote_src: yes
+  when: build_result.changed
+  notify: restart ingester

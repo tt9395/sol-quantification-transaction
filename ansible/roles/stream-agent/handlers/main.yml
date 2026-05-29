@@ -1,0 +1,8 @@
+---
+- name: restart tx-sub
+  ansible.builtin.systemd:
+    name: "tx-sub-{{ item.name }}"
+    state: restarted
+    daemon_reload: yes
+  loop: "{{ tx_sub_instances | selectattr('name', 'in', tx_sub_enabled_instances | default([])) | list }}"
+

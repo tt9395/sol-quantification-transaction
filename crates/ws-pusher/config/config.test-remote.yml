@@ -1,0 +1,7 @@
+websocket:
+  listen_addr: localhost:12939
+  enable_special_subscriptions: true  # Enable special subscriptions for testing
+redis:
+  url: "redis://127.0.0.1:6379"  # Connects to forwarded port
+  channels:
+    - name: "/tx_sub/trades/pubsub"  # Adjust to match remote Redis channels

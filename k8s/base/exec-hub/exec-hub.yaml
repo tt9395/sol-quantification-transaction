@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: exec-hub
+  labels:
+    app: exec-hub
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: exec-hub
+  template:
+    metadata:
+      labels:
+        app: exec-hub
+    spec:
+      containers:
+      - name: exec-hub
+        image: exec-hub
+        command: ["/usr/local/bin/trade_server"]
+        args: 
+          - "live"
+          - "--pattern-observation-window=600"
+          - "--copycat-threshold=2"
+          - "--token-analysis-early-window=5"
+          - "--token-analysis-observation-window=20"
+          - "--token-selection-symbol-active-window=900"
+          - "--token-selection-analysis-retention=600"
+          - "--min-holders=10"
+          - "--redis-url=redis://redis:6379"
+          - "--redis-queue-key=pumpfun_events"
+          - "--timer-frequency=1"
+        env:
+          - name: RUST_LOG
+            value: "info"
+          - name: DB_USER
+            valueFrom:
+              secretKeyRef:
+                name: postgres-secrets
+                key: POSTGRES_USER
+          - name: DB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: postgres-secrets
+                key: POSTGRES_PASSWORD
+          - name: DB_NAME
+            valueFrom:
+              secretKeyRef:
+                name: postgres-secrets
+                key: POSTGRES_DB
+          - name: DB_HOST
+            value: "postgres"
+          - name: DB_PORT
+            value: "5432"
+          - name: DATABASE_URL
+            value: "postgresql://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)"
+          - name: TELEGRAM_BOT_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: telegram-secrets
+                key: TELEGRAM_BOT_TOKEN
+          - name: TELEGRAM_SIGNAL_CHAT_ID
+            valueFrom:
+              secretKeyRef:
+                name: telegram-secrets
+                key: TELEGRAM_SIGNAL_CHAT_ID
+          - name: TELEGRAM_POSITION_CHAT_ID
+            valueFrom:
+              secretKeyRef:
+                name: telegram-secrets
+                key: TELEGRAM_POSITION_CHAT_ID
+          - name: SOL_PRIVATE_KEY
+            valueFrom:
+               secretKeyRef:
+                name: sol-private-key-secrets
+                key: PRIVATE_KEY
+          - name: CALLSTATIC_API_KEY
+            valueFrom:
+               secretKeyRef:
+                name: callstatic-api-key-secrets
+                key: API_KEY
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "128Mi"
+          limits:
+            cpu: "1000m"
+            memory: "1Gi"
+        livenessProbe:
+          exec:
+            command:
+              - ps
+              - aux
+              - "|"
+              - grep
+              - trade_server
+          initialDelaySeconds: 5
+          periodSeconds: 10

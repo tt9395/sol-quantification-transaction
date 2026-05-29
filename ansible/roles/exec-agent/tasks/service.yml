@@ -1,0 +1,23 @@
+---
+- name: Install systemd service for each instance
+  ansible.builtin.template:
+    src: exec-agent.service.j2
+    dest: "/etc/systemd/system/sniper-{{ item.name }}.service"
+    mode: '0644'
+  vars:
+    instance_name: "{{ item.name }}"
+    instance_config: "{{ item.config }}"
+  loop: "{{ sniper_instances }}"
+  notify: "restart sniper-{{ item.name }}"
+  when: "('sniper-' + item.name) in ansible_run_tags"
+  tags: ['sniper-staging', 'sniper-exp', 'sniper-prod', 'sniper-service']
+
+- name: Enable and start sniper services
+  ansible.builtin.systemd:
+    name: "sniper-{{ item.name }}"
+    enabled: yes
+    state: started
+    daemon_reload: yes
+  loop: "{{ sniper_instances }}"
+  when: "('sniper-' + item.name) in ansible_run_tags"
+  tags: ['sniper-staging', 'sniper-exp', 'sniper-prod', 'sniper-service']

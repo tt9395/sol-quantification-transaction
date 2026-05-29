@@ -1,0 +1,66 @@
+notifier:
+  type_name: "telegram"
+  telegram_chat_ids:
+    - "TELEGRAM_CHAT_ID_NOT_SET"
+  enable_signal_notifications: true
+  enable_position_notifications: true
+
+position:
+  initial_sol_balance: 1.0  # Initial SOL balance in wallet
+  trade_amount_sol: 0.3  # Amount of SOL to use per trade
+  max_holding_period_seconds: 5  # Maximum time to hold a position
+  take_profit_threshold: 0.1  # Take profit at 10% gain
+  stop_loss_threshold: 0.2  # Stop loss at 20% loss
+  max_open_positions: 1
+
+position_closer:
+  enabled: true
+  check_interval_seconds: 1
+  position_age_threshold_slots: 8
+  rpc_commitment_level: confirmed
+
+sniper:
+  watched_wallets: []
+
+wallet_service:
+  enabled: true
+  url: "http://wallet-service.example.invalid"
+  fetch_interval_seconds: 10
+  request_limit: 10000
+
+execution:
+  simulated_buy_slippage: 0.01  # 1%
+  simulated_sell_slippage: 0.01
+  real_buy_slippage: 0.5
+  real_sell_slippage: 0.5
+  compute_unit_price: 320000000
+  compute_unit_limit: 80000
+  txn_maker_url: "http://127.0.0.1:33668"
+  execution_service: "txn_maker"
+  max_slot_latency: 1
+
+  # jito specific config
+  jito_block_engine_url: "https://ny.mainnet.block-engine.jito.wtf/api/v1"
+  jito_tip: 0
+
+  # bloxroute specific config
+  bloxroute_api_url: "https://ny.solana.dex.blxrbdn.com"
+  bloxroute_auth_header: "BLOXROUTE_AUTH_HEADER_NOT_SET"
+  bloxroute_tip: 2000000
+
+  transaction_submitter_type: "bloxroute"
+
+  simulation_mode: disabled
+  enable_tx_confirmation_from_redis: true
+  redis_tx_key_prefix: "/transactions/prod"
+  confirmation_timeout_seconds: 3
+
+  bad_leader_validators:
+    - 6dwKX2BK1JowEVXvKemcfw2arNeTe6RHYrs4FomxSVPw
+  leader_monitor_refresh_interval_secs: 5
+
+redis:
+  redis_url: "unix:///var/run/redis/redis.sock"
+  queue_key: "exec_tx_events"
+
+metrics_port: 9191

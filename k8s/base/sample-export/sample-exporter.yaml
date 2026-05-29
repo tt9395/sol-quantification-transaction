@@ -1,0 +1,56 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sample-exporter
+  labels:
+    app: sample-exporter
+spec:
+  template:
+    spec:
+      containers:
+      - name: exporter
+        image: sample-exporter
+        env:
+        - name: DB_HOST
+          value: "postgres"
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_NAME
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secrets
+              key: POSTGRES_DB
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secrets
+              key: POSTGRES_USER
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secrets
+              key: POSTGRES_PASSWORD
+        - name: OUTPUT_DIR
+          value: "/usr/share/nginx/html"
+        volumeMounts:
+        - name: output-volume
+          mountPath: /usr/share/nginx/html
+      volumes:
+      - name: output-volume
+        persistentVolumeClaim:
+          claimName: sample-export-pvc
+      restartPolicy: Never
+  backoffLimit: 1
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sample-export-pvc
+  labels:
+    app: sample-exporter
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

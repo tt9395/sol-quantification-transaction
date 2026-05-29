@@ -1,0 +1,78 @@
+use std::path::PathBuf;
+
+use anyhow::{Context, Result, anyhow};
+use clap::Parser;
+use tracing_subscriber::{
+    EnvFilter,
+    fmt::{format::FmtSpan, time::UtcTime},
+};
+
+use ws_pusher::app::{App, AppConfig};
+
+const ENABLE_SPAN_EVENTS: &str = "ENABLE_SPAN_EVENTS";
+
+#[derive(Parser)]
+#[command(author, version, about, long_about = None)]
+struct Cli {
+    /// Path to YAML config file
+    #[arg(short = 'c', value_name = "FILE")]
+    config: Option<PathBuf>,
+}
+
+pub fn setup_logging() {
+    let enable_span_events = std::env::var(ENABLE_SPAN_EVENTS)
+        .map(|v| v.parse::<bool>().unwrap_or(false))
+        .unwrap_or(false);
+
+    let subscriber = tracing_subscriber::fmt()
+        .json()
+        .with_env_filter(EnvFilter::from_default_env())
+        .with_current_span(true)
+        .with_span_list(true)
+        .with_span_events(if enable_span_events {
+            FmtSpan::CLOSE
+        } else {
+            FmtSpan::NONE
+        })
+        .with_timer(UtcTime::rfc_3339())
+        .flatten_event(true)
+        .with_file(true)
+        .with_line_number(true)
+        .with_target(true)
+        .with_thread_ids(true)
+        .with_thread_names(true)
+        .with_level(true)
+        .finish();
+
+    tracing::subscriber::set_global_default(subscriber).expect("Failed to set tracing subscriber");
+} //
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    rustls::crypto::ring::default_provider()
+        .install_default()
+        .expect("txn-maker: failed to install rustls crypto provider");
+
+    // Initialize logging
+    setup_logging();
+
+    // Parse command line arguments
+    let cli = Cli::parse();
+
+    // Get config from file or use defaults
+    let config_path = cli.config.ok_or(anyhow!("Config file not provided"))?;
+
+    // Parse the config file
+    let config = AppConfig::from_file(&config_path).with_context(|| {
+        format!(
+            "Failed to read/parse config file: {}",
+            config_path.display()
+        )
+    })?;
+
+    eprintln!("Using config: {:?}", config);
+
+    // Create and run the app
+    let app = App::new(&config);
+    app.run().await
+}

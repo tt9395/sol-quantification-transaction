@@ -1,0 +1,38 @@
+// Loki Remote Write Configuration
+loki.write "main" {
+  endpoint {
+    url = "{{ loki_remote_write_url }}"
+  }
+
+  {% if loki_remote_write_tls_enabled %}
+  tls_config {
+    insecure_skip_verify = {{ loki_remote_write_tls_insecure | lower }}
+  }
+  {% endif %}
+}
+
+// Log Scraping Configuration
+{% for log_job in loki_scrape_jobs %}
+loki.source.file "{{ log_job.job_name }}" {
+  targets = [
+    {% for target in log_job.targets %}
+    {
+      __path__ = "{{ target.path }}",
+      {% if target.labels %}
+      {% for label, value in target.labels.items() %}
+      {{ label }} = "{{ value }}",
+      {% endfor %}
+      {% endif %}
+    },
+    {% endfor %}
+  ]
+  forward_to = [loki.write.main.receiver]
+}
+{% endfor %}
+
+// Existing Prometheus Scrape Jobs
+{% for job in alloy_scrape_jobs %}
+prometheus.scrape "{{ job.job_name }}" {
+  // ... existing scrape config ...
+}
+{% endfor %}

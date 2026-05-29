@@ -1,0 +1,6 @@
+---
+- name: Include Rust installation tasks
+  ansible.builtin.include_tasks: rust.yml
+
+- name: Include Just installation tasks
+  ansible.builtin.include_tasks: just.yml

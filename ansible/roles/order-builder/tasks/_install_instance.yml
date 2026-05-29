@@ -1,0 +1,36 @@
+# Tasks to run for a single txn-maker instance (called via include_tasks)
+- name: "Checkout specific version ({{ item.version }}) for instance {{ item.name }}"
+  ansible.builtin.git:
+    repo: "{{ txn_maker_repo }}"
+    dest: "{{ txn_maker_build_dir }}"
+    version: "{{ item.version }}"
+    accept_hostkey: yes
+    force: yes
+  become: yes
+  become_user: "{{ txn_maker_user }}"
+  register: git_checkout
+
+- name: "Build txn-maker for instance {{ item.name }}"
+  ansible.builtin.shell:
+    cmd: "ulimit -n 10000 && rustup run nightly just release"
+  args:
+    chdir: "{{ txn_maker_build_dir }}"
+  environment:
+    PATH: "/usr/local/cargo/bin:{{ ansible_env.PATH }}"
+    CARGO_HOME: "/usr/local/cargo"
+    RUSTUP_HOME: "/usr/local/rustup"
+    RUSTUP_TOOLCHAIN: "nightly"
+  register: build_result
+  failed_when: build_result.rc != 0
+  changed_when: build_result.rc == 0
+
+- name: "Install binary for instance {{ item.name }}"
+  ansible.builtin.copy:
+    src: "{{ txn_maker_build_dir }}/target/release/txn_maker"
+    dest: "{{ txn_maker_bin_dir }}/txn_maker_{{ item.name }}"
+    mode: '0755'
+    owner: root
+    group: root
+    remote_src: yes
+  notify: "restart targeted txn-maker service"
+  register: install_binary_result

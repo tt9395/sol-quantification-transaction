@@ -1,0 +1,16 @@
+---
+- name: Install logrotate configuration
+  ansible.builtin.template:
+    src: logrotate.j2
+    dest: /etc/logrotate.d/ingester
+    mode: '0644'
+
+- name: Copy application config files from repo
+  ansible.builtin.copy:
+    src: "{{ ingester_build_dir }}/crates/ingester/config/config.yaml"
+    dest: "{{ ingester_config_dir }}/config.yaml"
+    owner: "{{ ingester_user }}"
+    group: "{{ ingester_group }}"
+    mode: '0644'
+    remote_src: yes
+  notify: "restart ingester"

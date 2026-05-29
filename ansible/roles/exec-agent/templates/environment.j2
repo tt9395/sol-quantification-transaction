@@ -1,0 +1,11 @@
+# Ansible Managed: {{ ansible_managed }}
+# Environment file for sniper-{{ instance_name }} instance
+
+# Secrets from Vault
+# Look up secrets based on the instance name
+TELEGRAM_TOKEN={{ sniper_secrets[instance_name].telegram_token }}
+SOLANA_PRIVATE_KEY={{ sniper_secrets[instance_name].solana_private_key }}
+
+# Instance-specific settings
+RUST_LOG={{ instance_rust_log | default('info') }}
+RPC_URL={{ instance_rpc_url }}

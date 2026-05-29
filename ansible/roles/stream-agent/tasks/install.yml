@@ -1,0 +1,55 @@
+---
+- name: Create required directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ tx_sub_user }}"
+    group: "{{ tx_sub_group }}"
+    mode: '0755'
+  loop:
+    - "{{ tx_sub_build_dir }}"
+    - "{{ tx_sub_config_dir }}"
+    - "{{ tx_sub_log_dir }}"
+
+- name: Clone/update tx-sub repository
+  ansible.builtin.git:
+    repo: "{{ tx_sub_repo }}"
+    dest: "{{ tx_sub_build_dir }}"
+    version: "{{ tx_sub_version }}"
+    accept_hostkey: yes
+    force: yes
+  become: yes
+  become_user: "{{ tx_sub_user }}"
+  register: git_clone
+
+- name: Increase file descriptor limit temporarily for build
+  ansible.builtin.shell: ulimit -n 10000 && just release
+  args:
+    chdir: "{{ tx_sub_build_dir }}"
+  environment:
+    PATH: "/usr/local/cargo/bin:{{ ansible_env.PATH }}"
+    CARGO_HOME: "/usr/local/cargo"
+    RUSTUP_HOME: "/usr/local/rustup"
+    RUSTUP_TOOLCHAIN: "nightly"
+  register: build_result
+  changed_when: build_result.rc == 0
+
+# - name: Build tx-sub
+#   ansible.builtin.command:
+#     cmd: just release
+#     chdir: "{{ tx_sub_build_dir }}"
+#   environment:
+#     PATH: "/usr/local/cargo/bin:{{ ansible_env.PATH }}"
+#     CARGO_HOME: "/usr/local/cargo"
+#     RUSTUP_HOME: "/usr/local/rustup"
+#   register: build_result
+#   changed_when: build_result.rc == 0
+
+- name: Install binary
+  ansible.builtin.copy:
+    src: "{{ tx_sub_build_dir }}/target/release/tx_sub"
+    dest: "/usr/local/bin/tx_sub"
+    mode: '0755'
+    remote_src: yes
+  when: build_result.changed
+  notify: restart tx-sub

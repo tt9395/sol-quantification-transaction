@@ -1,0 +1,17 @@
+---
+- name: Install logrotate configuration
+  ansible.builtin.template:
+    src: logrotate.j2
+    dest: /etc/logrotate.d/tx-sub
+    mode: '0644'
+
+- name: Copy application config files from repo
+  ansible.builtin.copy:
+    src: "{{ tx_sub_build_dir }}/crates/stream_bus/config/{{ item.config }}"
+    dest: "{{ tx_sub_config_dir }}/{{ item.config }}"
+    owner: "{{ tx_sub_user }}"
+    group: "{{ tx_sub_group }}"
+    mode: '0644'
+    remote_src: yes
+  loop: "{{ tx_sub_instances | selectattr('name', 'in', tx_sub_enabled_instances | default([])) | list }}"
+  notify: "restart tx-sub"

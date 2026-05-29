@@ -1,0 +1,14 @@
+# defaults file for txn-maker
+---
+# Git repository settings
+txn_maker_repo: "git@github.com:example/private-ops.git"
+
+# Installation directories
+txn_maker_build_dir: "/opt/txn-maker/build"
+txn_maker_config_dir: "/etc/txn-maker"
+txn_maker_log_dir: "/var/log/txn-maker"
+txn_maker_bin_dir: "/usr/local/bin"
+
+# Service settings
+txn_maker_user: "ops"
+txn_maker_group: "ops"

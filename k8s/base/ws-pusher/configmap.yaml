@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ws-pusher-config
+  labels:
+    app: ws-pusher
+data:
+  config.yaml: |
+    websocket:
+      listen_addr: "0.0.0.0:8081"
+      base_path: "/ws-pusher"
+      enable_special_subscriptions: true  # Enable special subscriptions for testing
+    redis:
+      # Access Redis via Unix socket on the host
+      url: "unix:///var/run/redis/redis.sock"
+      channels:
+        - name: "/tx_sub/trades/pubsub"
+    
+    metrics:
+      port: 9199

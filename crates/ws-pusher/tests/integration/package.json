@@ -1,0 +1,30 @@
+{
+  "name": "ws-pusher-integration-tests",
+  "version": "1.0.0",
+  "description": "Integration tests for ws-pusher WebSocket service",
+  "scripts": {
+    "test": "node test-ws-connection.js",
+    "test:base-path": "BASE_PATH=/ws-pusher node test-ws-connection.js",
+    "test:proxy": "node test-base-path.js",
+    "test:events": "node test-receive-events.js",
+    "test:special": "node test-special-subscriptions.js",
+    "test:special:all": "SUBSCRIPTION_TYPE=all node test-special-subscriptions.js",
+    "test:special:pumpfun": "SUBSCRIPTION_TYPE=all_pumpfun node test-special-subscriptions.js",
+    "test:special:raydium": "SUBSCRIPTION_TYPE=all_raydium node test-special-subscriptions.js",
+    "test:all": "npm run test && npm run test:proxy && npm run test:events",
+    "test:watch": "nodemon test-ws-connection.js"
+  },
+  "dependencies": {
+    "ws": "^8.16.0",
+    "chalk": "^4.1.2",
+    "redis": "^4.6.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.0",
+    "express": "^4.18.2",
+    "http-proxy-middleware": "^2.0.6"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

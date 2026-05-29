@@ -1,0 +1,52 @@
+notifier:
+  type_name: "telegram"
+  telegram_chat_ids:
+    - "TELEGRAM_CHAT_ID_NOT_SET"
+
+position:
+  initial_sol_balance: 1.0  # Initial SOL balance in wallet
+  trade_amount_sol: 0.4  # Amount of SOL to use per trade
+  max_holding_period_seconds: 2  # Maximum time to hold a position
+  take_profit_threshold: 0.3 
+  stop_loss_threshold: 0.2  
+
+position_closer:
+  enabled: true
+  check_interval_seconds: 1
+  position_age_threshold_slots: 8
+  rpc_commitment_level: confirmed
+
+sniper:
+  watched_wallets: []
+
+execution:
+  simulated_buy_slippage: 0.01  # 1%
+  simulated_sell_slippage: 0.01
+  real_buy_slippage: 0.5
+  real_sell_slippage: 0.5
+  compute_unit_price: 4000
+  compute_unit_limit: 80000
+  txn_maker_url: "http://127.0.0.1:33669"
+  execution_service: "txn_maker"
+  max_slot_latency: 0
+
+  # jito specific config
+  jito_block_engine_url: "https://ny.mainnet.block-engine.jito.wtf/api/v1"
+  jito_tip: 8000000
+
+  # bloxroute specific config
+  bloxroute_api_url: null
+  bloxroute_auth_header: null
+
+  transaction_submitter_type: "bloxroute"
+
+  simulation_mode: rpc
+  enable_tx_confirmation_from_redis: true
+  redis_tx_key_prefix: "/transactions/prod"
+  confirmation_timeout_seconds: 3
+
+redis:
+  redis_url: "unix:///var/run/redis/redis.sock"
+  queue_key: "exec_tx_events"
+
+metrics_port: 9192

@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: exec-hub
+  labels:
+    app: exec-hub
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: exec-hub
+  template:
+    metadata:
+      labels:
+        app: exec-hub
+    spec:
+      containers:
+      - name: exec-hub
+        image: exec-hub
+        env:
+          - name: RUST_LOG
+            value: "info"
+          - name: SOL_RPC_ENDPOINT
+            value: "SOL_RPC_ENDPOINT_NOT_SET"
+        args:
+        - "live"
+        - "--forward-metrics-enabled"
+        - "--pattern-observation-window=600"
+        - "--copycat-threshold=2"
+        - "--token-analysis-early-window=5"
+        - "--token-analysis-observation-window=20"
+        - "--token-selection-symbol-active-window=900"
+        - "--token-selection-analysis-retention=600"
+        - "--redis-url=redis://redis:6379"
+        - "--redis-queue-key=pumpfun_events"
+        - "--timer-frequency=1"
+        - "--persist-selections"
+        - "--telegram-token=$(TELEGRAM_BOT_TOKEN)"
+        - "--telegram-signal-chat-id=$(TELEGRAM_SIGNAL_CHAT_ID)"
+        - "--telegram-position-chat-id=$(TELEGRAM_POSITION_CHAT_ID)"
+        - "--stop-loss-threshold"
+        - "0.3"
+        - "--trade-amount-sol"
+        - "0.05"
+        - "--initial-sol"
+        - "0.3"
+        - "--slippage"
+        - "0.03"
+        - "--use-callstatic-executor"
+        - "--callstatic-api-key"
+        - "$(CALLSTATIC_API_KEY)"
+        - "--private-key"
+        - "$(SOL_PRIVATE_KEY)"
+        - "--rpc-url"
+        - "$(SOL_RPC_ENDPOINT)"
+        - "--priority-fee"
+        - "900000"
+        - "--simulation-mode"
+        - "ml"
+        - "--endpoint"
+        - "http://predictor-api:8000/predict"
+        - "--probability-threshold"
+        - "0.88"

@@ -1,0 +1,21 @@
+# Redis configuration
+port {{ redis_port }}
+bind {{ redis_bind_address }}
+unixsocket /var/run/redis/redis.sock
+unixsocketperm {{ redis_socket_perm }}
+dir /data
+logfile /var/log/redis/redis.log
+
+# Security
+{% if redis_password is defined %}
+requirepass {{ redis_password }}
+{% endif %}
+
+# Performance
+maxmemory {{ redis_maxmemory }}
+maxmemory-policy {{ redis_maxmemory_policy }}
+
+# Additional custom configuration
+{% if redis_additional_config is defined %}
+{{ redis_additional_config }}
+{% endif %}

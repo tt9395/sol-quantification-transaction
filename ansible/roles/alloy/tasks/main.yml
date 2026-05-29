@@ -1,0 +1,56 @@
+---
+- name: Ensure alloy group exists
+  ansible.builtin.group:
+    name: alloy
+    state: present
+    system: yes
+
+- name: Ensure alloy user exists
+  ansible.builtin.user:
+    name: alloy
+    group: alloy
+    system: yes
+    shell: /usr/sbin/nologin
+    home: "{{ alloy_install_dir }}"
+    create_home: no # We create the home dir separately if needed
+
+- name: Create directory for Grafana Alloy
+  ansible.builtin.file:
+    path: "{{ alloy_install_dir }}"
+    state: directory
+    mode: '0755'
+    owner: alloy
+    group: alloy
+
+- name: Create Docker Compose file for Grafana Alloy
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ alloy_install_dir }}/docker-compose.yml"
+    mode: '0644'
+    owner: alloy
+    group: alloy
+  notify: Restart Grafana Alloy
+
+- name: Create Alloy configuration file
+  ansible.builtin.template:
+    src: alloy.config.river.j2
+    dest: "{{ alloy_install_dir }}/config.river"
+    mode: '0644'
+    owner: alloy
+    group: alloy
+  notify: Restart Grafana Alloy
+
+- name: Create systemd service file
+  ansible.builtin.template:
+    src: alloy-docker.service.j2
+    dest: /etc/systemd/system/grafana-alloy.service
+    mode: '0644'
+    owner: root
+    group: root
+  notify: Reload systemd
+
+- name: Start and enable Grafana Alloy service
+  ansible.builtin.systemd:
+    name: grafana-alloy
+    state: started
+    enabled: yes

@@ -1,0 +1,19 @@
+---
+- name: Ensure installation directory exists
+  ansible.builtin.file:
+    path: "/usr/local/bin"
+    state: directory
+    mode: '0755'
+
+- name: Download and install just
+  ansible.builtin.shell: |
+    curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | bash -s -- --to /usr/local/bin
+  args:
+    creates: /usr/local/bin/just
+  register: just_install
+
+- name: Verify just installation
+  ansible.builtin.command: just --version
+  register: just_version
+  changed_when: false
+  when: just_install.changed

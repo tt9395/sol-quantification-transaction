@@ -1,0 +1,8 @@
+ansible_user: ops
+
+tx_sub_enabled_instances:
+  - "primary_staging"
+
+sniper_instances: []
+
+txn_maker_instances: []

@@ -1,0 +1,16 @@
+# Directory paths
+redis_data_dir: /var/lib/redis
+redis_socket_dir: /var/run/redis
+redis_conf_dir: /etc/redis
+redis_log_dir: /var/log/redis
+
+# Redis configuration
+redis_version: "7.4"
+redis_port: 6379
+redis_bind_address: 127.0.0.1
+redis_socket_perm: 770
+redis_maxmemory: "4096mb"
+redis_maxmemory_policy: "allkeys-lru"
+
+# Redis Exporter configuration
+redis_exporter_port: 9121

@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../../base/storage/ 
+- ../../base/postgres/
+- ../../base/redis/
+- ../../base/flyway/
+- ../../base/stream-feed/
+- ../../base/exec-hub/
+- ../../base/sample-export/
+- ../../base/nginx/
+- ../../base/train/
+- ../../base/predictor/
+- ../../base/event-api/
+- ../../base/ws-pusher/
+
+patches:
+- path: patches/postgres-pvc.yaml
+- path: patches/sample-export-pvc.yaml
+- path: patches/exec-hub.yaml
+- path: patches/secret.yaml
+- path: patches/predictor-model-path.yaml

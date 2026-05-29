@@ -1,0 +1,18 @@
+[Unit]
+Description=Ingester Service
+After=network.target
+
+[Service]
+Type=simple
+User={{ ingester_user }}
+Group={{ ingester_group }}
+EnvironmentFile={{ ingester_config_dir }}/environment
+ExecStart=/usr/local/bin/ingester -c {{ ingester_config_dir }}/config.yaml
+WorkingDirectory={{ ingester_config_dir }}
+Restart=always
+RestartSec=5
+StandardOutput=append:{{ ingester_log_dir }}/ingester.log
+StandardError=append:{{ ingester_log_dir }}/ingester.error.log
+
+[Install]
+WantedBy=multi-user.target

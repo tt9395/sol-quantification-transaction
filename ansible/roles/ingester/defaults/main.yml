@@ -1,0 +1,13 @@
+---
+# Git repository settings
+ingester_repo: "git@github.com:example/private-ops.git"
+ingester_version: "zfeng/release-tx-sub"
+
+# Installation directories
+ingester_build_dir: "/opt/ingester/build"
+ingester_config_dir: "/etc/ingester"
+ingester_log_dir: "/var/log/ingester"
+
+# Service settings
+ingester_user: "ops"
+ingester_group: "ops"

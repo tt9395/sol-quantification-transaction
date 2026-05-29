@@ -1,0 +1,45 @@
+---
+- name: Create required directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ sniper_user }}"
+    group: "{{ sniper_group }}"
+    mode: '0755'
+  loop:
+    - "{{ sniper_build_dir }}"
+    - "{{ sniper_config_dir }}"
+    - "{{ sniper_log_dir }}"
+
+- name: Clone/update sniper repository
+  ansible.builtin.git:
+    repo: "{{ sniper_repo }}"
+    dest: "{{ sniper_build_dir }}"
+    version: "{{ sniper_version }}"
+    accept_hostkey: yes
+    force: yes
+  become: yes
+  become_user: "{{ sniper_user }}"
+  register: git_clone
+
+- name: Increase file descriptor limit temporarily for build
+  ansible.builtin.shell: ulimit -n 10000 && just release
+  args:
+    chdir: "{{ sniper_build_dir }}"
+  environment:
+    PATH: "/usr/local/cargo/bin:{{ ansible_env.PATH }}"
+    CARGO_HOME: "/usr/local/cargo"
+    RUSTUP_HOME: "/usr/local/rustup"
+    RUSTUP_TOOLCHAIN: "nightly"
+  register: build_result
+  changed_when: build_result.rc == 0
+
+- name: Install binary
+  ansible.builtin.copy:
+    src: "{{ sniper_build_dir }}/target/release/sniper"
+    dest: "/usr/local/bin/sniper-{{ item.name }}" # Instance-specific binary name
+    mode: '0755'
+    remote_src: yes
+  when: build_result.changed and ('sniper-' + item.name) in ansible_run_tags # Only copy if build changed AND this instance is targeted
+  loop: "{{ sniper_instances }}"
+  notify: "restart sniper-{{ item.name }}" # Notify the specific instance handler

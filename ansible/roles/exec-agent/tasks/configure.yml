@@ -1,0 +1,36 @@
+---
+- name: Install logrotate configuration
+  ansible.builtin.template:
+    src: logrotate.j2
+    dest: /etc/logrotate.d/sniper
+    mode: '0644'
+
+- name: Copy application config files from repo
+  ansible.builtin.copy:
+    src: "{{ sniper_build_dir }}/config/exec-agent/{{ item.config }}"
+    dest: "{{ sniper_config_dir }}/{{ item.config }}"
+    owner: "{{ sniper_user }}"
+    group: "{{ sniper_group }}"
+    mode: '0644'
+    remote_src: yes
+  loop: "{{ sniper_instances }}"
+  notify: "restart sniper-{{ item.name }}" # Notify based on instance name
+  when: "('sniper-' + item.name) in ansible_run_tags"
+  tags: ['sniper-staging', 'sniper-exp', 'sniper-prod', 'sniper-longhold', 'sniper-config']
+
+- name: Create environment file for each instance
+  ansible.builtin.template:
+    src: environment.j2
+    dest: "{{ sniper_config_dir }}/environment-{{ item.name }}" # Unique env file per instance
+    owner: "{{ sniper_user }}"
+    group: "{{ sniper_group }}"
+    mode: '0600' # Restrict permissions as it contains secrets
+  loop: "{{ sniper_instances }}"
+  vars:
+    # Pass required variables to the template
+    instance_name: "{{ item.name }}"
+    instance_rust_log: "{{ item.rust_log | default(omit) }}" # Use default from template if not set
+    instance_rpc_url: "{{ item.rpc_url }}" # Assuming this is mandatory per instance
+  notify: "restart sniper-{{ item.name }}"
+  when: "('sniper-' + item.name) in ansible_run_tags"
+  tags: ['sniper-staging', 'sniper-exp', 'sniper-prod', 'sniper-longhold', 'sniper-config']

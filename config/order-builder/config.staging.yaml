@@ -1,0 +1,3 @@
+bind_url: http://127.0.0.1:33668
+rpc_url: https://rpc.example.invalid/
+nlt_program: 5TRiQe2hsTE9qs7uV32LADomNA1k4AWxh9iqRpL2QQAr

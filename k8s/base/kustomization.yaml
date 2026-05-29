@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- timescale
+- v2ray
+- postgres
+- frp
+- flyway
+- storage
+- stream-feed
+- workflows
+- redis
+- exec-hub
+- sample-export
+- nginx
+- train
+- predicator
+- event-api
+- ws-pusher

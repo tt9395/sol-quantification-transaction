@@ -1,0 +1,14 @@
+{{ tx_sub_log_dir }}/*.log {
+    daily
+    rotate 3
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0640 {{ tx_sub_user }} {{ tx_sub_group }}
+    postrotate
+        {% for instance in tx_sub_instances if instance.name in tx_sub_enabled_instances | default([]) %}
+        systemctl kill -s SIGUSR2 tx-sub-{{ instance.name }}.service
+        {% endfor %}
+    endscript
+}

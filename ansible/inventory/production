@@ -1,0 +1,35 @@
+[production]
+edge-a ansible_user=ops
+edge-b ansible_user=ops
+
+[monitoring]
+edge-a
+
+[alloy_clients]
+edge-a
+edge-b
+
+[redis_server]
+edge-a
+edge-b
+
+[tx_sub_staging]
+edge-a
+
+[tx_sub_prod]
+edge-b
+
+[txn_maker]
+edge-b
+
+[sniper_staging]
+edge-b
+
+[sniper_exp]
+edge-b
+
+[sniper_prod]
+edge-b
+
+[sniper_longhold]
+edge-b

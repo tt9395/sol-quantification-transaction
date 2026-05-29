@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: v2ray-proxy
+  labels:
+    app: v2ray
+spec:
+  selector:
+    app: v2ray-proxy
+  ports:
+  - protocol: TCP
+    port: 10808
+    targetPort: 10808

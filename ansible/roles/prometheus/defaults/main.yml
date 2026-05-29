@@ -1,0 +1,46 @@
+prometheus_version: "3.2.0"
+prometheus_user: prometheus
+prometheus_group: prometheus
+prometheus_config_dir: /etc/prometheus
+prometheus_db_dir: /var/lib/prometheus
+prometheus_web_listen_address: "0.0.0.0:9090"
+prometheus_storage_retention: "15d"
+prometheus_global_scrape_interval: "15s"
+prometheus_global_evaluation_interval: "15s"
+
+# scrape configs
+prometheus_scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'tx-sub'
+    static_configs:
+      - targets: ['localhost:9095']
+        labels:
+          instance: 'primary_staging'
+      - targets: ['metrics.example.internal:9093']
+        labels:
+          instance: 'primary_prod'
+    metrics_path: '/metrics'
+
+  - job_name: 'sniper'
+    static_configs:
+      - targets: ['metrics.example.internal:9191']
+        labels:
+          env: 'staging'
+      - targets: ['metrics.example.internal:9192']
+        labels:
+          env: 'prod'
+      - targets: ['metrics.example.internal:9193']
+        labels:
+          env: 'exp'
+      - targets: ['metrics.example.internal:9194']
+        labels:
+          env: 'longhold'
+    metrics_path: '/metrics'
+
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['localhost:9121']
+    metrics_path: '/metrics'

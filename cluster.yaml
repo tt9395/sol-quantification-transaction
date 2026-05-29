@@ -1,0 +1,9 @@
+apiVersion: ctlptl.dev/v1alpha1
+kind: Registry
+name: k3d-registry.localhost
+port: 5005
+---
+apiVersion: ctlptl.dev/v1alpha1
+kind: Cluster
+product: k3d
+registry: k3d-registry.localhost

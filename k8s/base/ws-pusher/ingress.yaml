@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ws-pusher-ingress
+  labels:
+    app: ws-pusher
+  annotations:
+    traefik.ingress.kubernetes.io/buffering: "false"
+    traefik.ingress.kubernetes.io/request-timeout: "3600s"
+spec:
+  ingressClassName: traefik
+  rules:
+  - host: api-test.alpha.dev
+    http:
+      paths:
+      - path: /ws-pusher/
+        pathType: Prefix
+        backend:
+          service:
+            name: ws-pusher
+            port:
+              number: 8081

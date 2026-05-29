@@ -1,0 +1,20 @@
+---
+# Git repository settings
+tx_sub_repo: "git@github.com:example/private-ops.git"
+tx_sub_version: "tx-sub-0.1.2"
+
+# Installation directories
+tx_sub_build_dir: "/opt/tx-sub/build"
+tx_sub_config_dir: "/etc/tx-sub"
+tx_sub_log_dir: "/var/log/tx-sub"
+
+# Service settings
+tx_sub_user: "ops"
+tx_sub_group: "ops"
+
+# Instance configurations
+tx_sub_instances:
+- name: "primary_staging"
+  config: "config.primary.staging.yaml"
+- name: "primary_prod"
+  config: "config.primary.prod.yaml"

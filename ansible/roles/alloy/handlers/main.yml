@@ -1,0 +1,9 @@
+---
+- name: Reload systemd
+  systemd:
+    daemon_reload: yes
+
+- name: Restart Grafana Alloy
+  systemd:
+    name: grafana-alloy
+    state: restarted

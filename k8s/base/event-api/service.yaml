@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: trade-data-api
+  labels:
+    app: trade-data-api
+spec:
+  selector:
+    app: trade-data-api
+  ports:
+  - port: 8080
+    targetPort: 8080
+    protocol: TCP
+    name: http
+  - port: 9199
+    targetPort: 9199
+    protocol: TCP
+    name: metrics
+  type: ClusterIP

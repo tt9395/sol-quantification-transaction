@@ -1,0 +1,20 @@
+websocket:
+  listen_addr: localhost:12939
+  # base_path: "/ws-pusher"  # Optional: base path when running behind a reverse proxy
+  # enable_special_subscriptions: false  # Optional: enable "all", "all_pumpfun", "all_raydium" subscriptions (testing only)
+  cert_path: config/cert.pem
+  key_path: config/key.pem
+redis:
+  url: "unix:///var/run/redis/redis-server.sock"
+  channels:
+    - name: "/ws_pusher/trades/all"
+    - name: "/ws_pusher/klines/1s"
+    - name: "/ws_pusher/klines/5s"
+    - name: "/ws_pusher/klines/15s"
+    - name: "/ws_pusher/klines/1m"
+    - name: "/ws_pusher/klines/5m"
+    - name: "/ws_pusher/klines/15m"
+    - name: "/ws_pusher/klines/30m"
+    - name: "/ws_pusher/klines/1h"
+    - name: "/ws_pusher/klines/4h"
+    - name: "/ws_pusher/klines/1d"

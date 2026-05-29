@@ -1,0 +1,60 @@
+---
+- name: Update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600  # Update cache if older than 1 hour
+  tags: ['common', 'packages']
+
+- name: Install essential packages
+  apt:
+    name:
+      - git
+      - curl
+      - ca-certificates
+    state: present
+  tags: ['common', 'packages']
+
+- name: Create deploy user
+  user:
+    name: "{{ deploy_user | default('ops') }}"
+    shell: /bin/bash
+    system: yes
+    create_home: yes
+  tags: ['common', 'user']
+
+- name: Create required directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ deploy_user | default('ops') }}"
+    group: "{{ deploy_user | default('ops') }}"
+    mode: 0755
+  loop:
+    - /etc/ops
+    - /var/log/ops
+  tags: ['common', 'directories']
+
+- name: Set up GitHub SSH key for deploy user
+  block:
+    - name: Create SSH directory
+      file:
+        path: "/home/{{ deploy_user | default('ops') }}/.ssh"
+        state: directory
+        owner: "{{ deploy_user | default('ops') }}"
+        group: "{{ deploy_user | default('ops') }}"
+        mode: 0700
+
+    - name: Generate SSH key
+      openssh_keypair:
+        path: "/home/{{ deploy_user | default('ops') }}/.ssh/id_ed25519"
+        type: ed25519
+        owner: "{{ deploy_user | default('ops') }}"
+        group: "{{ deploy_user | default('ops') }}"
+        mode: 0600
+      register: ssh_key
+      
+    - name: Display public key
+      debug:
+        msg: "Add this public key to GitHub: {{ ssh_key.public_key }}"
+      when: ssh_key.changed
+  tags: ['common', 'ssh']

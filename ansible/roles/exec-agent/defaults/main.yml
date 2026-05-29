@@ -1,0 +1,16 @@
+---
+# Git repository settings
+sniper_repo: "git@github.com:example/private-ops.git"
+sniper_version: "sniper-0.1.6"
+
+# Installation directories
+sniper_build_dir: "/opt/sniper/build"
+sniper_config_dir: "/etc/sniper"
+sniper_log_dir: "/var/log/sniper"
+
+# Service settings
+sniper_user: "ops"
+sniper_group: "ops"
+
+# Instance configurations
+sniper_instances: []

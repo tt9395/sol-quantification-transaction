@@ -1,0 +1,12 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: predictor-api
+spec:
+  template:
+    spec:
+      containers:
+      - name: predictor-api
+        env:
+        - name: MODEL_PATH
+          value: "/model/50pct_5m_20250216_141628/model.joblib"

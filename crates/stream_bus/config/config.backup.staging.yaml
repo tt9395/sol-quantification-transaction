@@ -1,0 +1,25 @@
+grpc:
+  endpoint: "https://grpc-backup.example.invalid"
+  x_token: "GRPC_X_TOKEN_NOT_SET"
+  program_ids:
+    - "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
+    - "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8"
+
+redis:
+  url: "unix:///var/run/redis/redis.sock"
+  queues:
+    - name: "exec_tx_events"
+      max_length: 1000
+    - name: "archive_tx_events_v2"
+      max_length: 1000
+
+persist_tx_redis:
+  enabled: true
+  environment: staging
+  ttl_seconds: 600
+
+pumpfun:
+  program_id: "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
+
+metrics:
+  port: 9092

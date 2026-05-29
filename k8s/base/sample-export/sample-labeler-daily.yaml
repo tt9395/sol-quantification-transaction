@@ -1,0 +1,31 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sample-labeler-daily
+  labels:
+    app: sample-labeler-daily
+spec:
+  schedule: "0 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: labeler
+            image: sample-exporter
+            env:
+            - name: DATA_DIR 
+              value: "/usr/share/nginx/html"
+            volumeMounts:
+            - name: output-volume
+              mountPath: /usr/share/nginx/html
+            command: ["/bin/sh", "-c"]
+            args:
+              - |
+                export TARGET_DATE=$(date -d 'yesterday' +%Y-%m-%d)
+                python sample_labeler.py --date ${TARGET_DATE} --input_dir ${DATA_DIR} --output_dir ${DATA_DIR}
+          volumes:
+          - name: output-volume
+            persistentVolumeClaim:
+              claimName: sample-export-pvc
+          restartPolicy: Never

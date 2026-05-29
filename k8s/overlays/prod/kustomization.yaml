@@ -1,0 +1,48 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../../base/storage/ 
+- ../../base/postgres/
+- ../../base/redis/
+- ../../base/flyway/
+- ../../base/stream-feed/
+- ../../base/exec-hub/
+- ../../base/sample-export/
+- ../../base/nginx/
+- ../../base/predictor/
+- bn_secret.yaml
+- okx_secret.yaml
+
+patches:
+- path: patches/postgres-pvc.yaml
+- path: patches/sample-export-pvc.yaml
+- path: patches/sample-exporter.yaml
+- path: patches/dataset-exporter.yaml
+- path: patches/secret.yaml
+- path: patches/exec_hub.yaml
+- path: patches/predictor-model-path.yaml
+
+images:
+  - name: registry.example.invalid/ops-python
+    newTag: pump-6cf7994
+  - name: pumpfun
+    newName: registry.example.invalid/pump
+    newTag: prod
+  - name: exec-hub
+    newName: registry.example.invalid/ts
+    newTag: prod
+  - name: event-seed-worker
+    newName: registry.example.invalid/tcs
+    newTag: prod
+  - name: event-stream-worker
+    newName: registry.example.invalid/tts
+    newTag: prod
+  - name: sample-exporter
+    newName: registry.example.invalid/tse
+    newTag: prod
+  - name: predictor-api
+    newName: registry.example.invalid/pd
+    newTag: prod
+  - name: dataset-exporter
+    newName: registry.example.invalid/de
+    newTag: prod

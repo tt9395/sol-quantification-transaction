@@ -1,0 +1,91 @@
+load('ext://restart_process', 'docker_build_with_restart')
+load('ext://uibutton', 'cmd_button', 'text_input', 'bool_input', 'location')
+
+def get_pod_name(resource):
+    """Helper to get pod name for a resource"""
+    return '$(tilt get kubernetesdiscovery {} -ojsonpath=\'{{.status.pods[0].name}}\')'.format(resource)
+
+def kube_exec(resource, command, inputs=[]):
+    """Helper to create kubectl exec commands"""
+    return [
+        '/bin/sh',
+        '-c',
+        'POD_NAME="{}" && kubectl exec "$POD_NAME" -- {}'.format(get_pod_name(resource), command)
+    ]
+
+def kube_cp(resource, src, dest):
+    """Helper to create kubectl cp commands"""
+    return [
+        '/bin/sh',
+        '-c',
+        'POD_NAME="{}" && kubectl cp "$POD_NAME":{} {}'.format(get_pod_name(resource), src, dest)
+    ]
+
+def data_pipeline():
+    """
+    Configures the sample-labeler service for development.
+    """
+    docker_build_with_restart(
+        'sample-labeler',
+        '.',
+        dockerfile='./python/event_flow/sample_exporter/Dockerfile',
+        only=[
+            './python/event_flow/sample_exporter',
+            './raw_data',
+        ],
+        live_update=[
+            sync('./python/event_flow/sample_exporter', '/app'),
+            sync('./raw_data', '/data'),
+            run(
+                'cd /app && pip install -r requirements.txt',
+                trigger='./python/event_flow/sample_exporter/requirements.txt',
+            ),
+        ],
+        entrypoint=['sleep', 'infinity'],  # No-op entrypoint
+    
+    )
+
+    # Labeler controls
+    input_date = text_input(
+        name='INPUT_DATE',
+        label='Input Date (YYYY-MM-DD)',
+        default='2025-01-15'
+    )
+
+    input_dir = text_input(
+        name='INPUT_DIR',
+        label='Input Directory',
+        default='/data'
+    )
+
+    output_dir = text_input(
+        name='OUTPUT_DIR',
+        label='Output Directory',
+        default='output'
+    )
+
+    cmd_button(
+        name='Sample Labeler',
+        text='Sample Labeler',
+        argv=kube_exec('sample-labeler', 'python sample_labeler.py --date ${INPUT_DATE} --input_dir ${INPUT_DIR} --output_dir ${OUTPUT_DIR}'),
+        resource='sample-labeler',
+        inputs=[input_date, input_dir, output_dir]
+    )
+
+    download_dir = text_input(
+        name='DOWNLOAD_DIR',
+        label='Download Directory',
+        default='~/Downloads'
+    )
+
+    cmd_button(
+        name='Sample Output',
+        text='Sample Output',
+        argv=kube_cp('sample-labeler', '$OUTPUT_DIR', '$DOWNLOAD_DIR'),
+        resource='sample-labeler',
+        inputs=[output_dir, download_dir]
+    )
+
+# Main Configuration
+def config_data_pipeline():
+    data_pipeline()

@@ -1,0 +1,23 @@
+version: '3'
+
+services:
+  redis:
+    image: redis:{{ redis_version }}
+    network_mode: host
+    command: redis-server /usr/local/etc/redis/redis.conf
+    volumes:
+      - "{{ redis_data_dir }}:/data"
+      - "{{ redis_socket_dir }}:/var/run/redis"
+      - "{{ redis_conf_dir }}/redis.conf:/usr/local/etc/redis/redis.conf"
+      - "{{ redis_log_dir }}:/var/log/redis"
+    restart: unless-stopped
+
+  redis-exporter:
+    image: oliver006/redis_exporter
+    network_mode: host
+    command: --redis.addr=redis://localhost:{{ redis_port }}
+    ports:
+      - "{{ redis_exporter_port }}:9121"
+    restart: unless-stopped
+    depends_on:
+      - redis

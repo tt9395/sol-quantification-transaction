@@ -1,0 +1,14 @@
+{{ sniper_log_dir }}/*.log {
+    daily
+    rotate 3
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0644 {{ sniper_user }} {{ sniper_group }}
+    postrotate
+        {% for instance in sniper_instances %}
+        systemctl kill -s SIGUSR2 sniper-{{ instance.name }}.service
+        {% endfor %}
+    endscript
+}

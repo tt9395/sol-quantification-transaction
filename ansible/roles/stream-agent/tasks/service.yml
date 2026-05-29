@@ -1,0 +1,19 @@
+---
+- name: Install systemd service for each instance
+  ansible.builtin.template:
+    src: stream-agent.service.j2
+    dest: "/etc/systemd/system/tx-sub-{{ item.name }}.service"
+    mode: '0644'
+  vars:
+    instance_name: "{{ item.name }}"
+    instance_config: "{{ item.config }}"
+  loop: "{{ tx_sub_instances | selectattr('name', 'in', tx_sub_enabled_instances | default([])) | list }}"
+
+- name: Enable and start tx-sub services
+  ansible.builtin.systemd:
+    name: "tx-sub-{{ item.name }}"
+    enabled: yes
+    state: started
+    daemon_reload: yes
+  loop: "{{ tx_sub_instances | selectattr('name', 'in', tx_sub_enabled_instances | default([])) | list }}"
+  notify: "restart tx-sub"

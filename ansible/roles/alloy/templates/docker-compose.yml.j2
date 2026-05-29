@@ -1,0 +1,24 @@
+version: '3'
+
+services:
+  alloy:
+    image: "{{ alloy_image | default('grafana/alloy:latest') }}"
+    container_name: alloy
+    restart: unless-stopped
+    volumes:
+      - ./config.river:/etc/alloy/config.river
+      - /var/log:/var/log:ro
+      - alloy-data:/var/lib/alloy
+    ports:
+      - "{{ alloy_port | default(3200) }}:3200"
+    command: ["run", "/etc/alloy/config.river"]
+    networks:
+      - monitoring-network
+
+volumes:
+  alloy-data:
+
+networks:
+  monitoring-network:
+    name: monitoring-network
+    driver: bridge

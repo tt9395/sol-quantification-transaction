@@ -1,0 +1,19 @@
+---
+- name: Install logrotate configuration (run once per host)
+  ansible.builtin.template:
+    src: logrotate.j2
+    dest: /etc/logrotate.d/txn-maker
+    mode: '0644'
+  run_once: true
+
+- name: Ensure all defined application config files are present
+  ansible.builtin.copy:
+    src: "{{ txn_maker_build_dir }}/config/order-builder/{{ item.config }}"
+    dest: "{{ txn_maker_config_dir }}/{{ item.config }}"
+    owner: "{{ txn_maker_user }}"
+    group: "{{ txn_maker_group }}"
+    mode: '0644'
+    remote_src: yes
+  loop: "{{ txn_maker_instances | default([]) }}"
+  loop_control:
+    loop_var: item

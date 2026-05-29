@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- db-migration.yaml
+
+configMapGenerator:
+  - name: flyway-migrations
+    options:
+      labels:
+        app: postgres
+        component: migration
+    files:
+      - ./migrations/V1__initial_schema.sql
+      - ./migrations/V2__normalized_symbol.sql
+      - ./migrations/V3__add_columns_funding_rates.sql
+      - ./migrations/V4__support_spot_prices.sql
+      - ./migrations/V5__liquid_pairs.sql
+      - ./migrations/V6__liquid_pairs_hist.sql  
+      - ./migrations/V7__add_normalized_symbol.sql
+      - ./migrations/V8__add_mark_price.sql
+      - ./migrations/V9__add_mark_price_tbl.sql
+      - ./migrations/V10__mining_data.sql
+      - ./migrations/V11__token_creation.sql
+      - ./migrations/V12__token_subscription.sql
+      - ./migrations/V13__pumpfun_trade_events.sql
+      - ./migrations/V14__cleanup_old_data.sql
+      - ./migrations/V15__modify_pumpfun_trade_events_precision.sql
+      - ./migrations/V16__token_selections.sql
+      - ./migrations/V17__add_columns_token_selections.sql
+      - ./migrations/V18__add_backtest_user.sql

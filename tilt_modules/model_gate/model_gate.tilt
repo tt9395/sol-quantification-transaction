@@ -1,0 +1,216 @@
+load('ext://restart_process', 'docker_build_with_restart')
+load('ext://uibutton', 'cmd_button', 'text_input', 'bool_input', 'location')
+
+def get_pod_name(resource):
+    """Helper to get pod name for a resource"""
+    return '$(tilt get kubernetesdiscovery {} -ojsonpath=\'{{.status.pods[0].name}}\')'.format(resource)
+
+def kube_exec(resource, command, inputs=[]):
+    """Helper to create kubectl exec commands"""
+    return [
+        '/bin/sh',
+        '-c',
+        'POD_NAME="{}" && kubectl exec "$POD_NAME" -- {}'.format(get_pod_name(resource), command)
+    ]
+
+def kube_cp(resource, src, dest):
+    """Helper to create kubectl cp commands"""
+    return [
+        '/bin/sh',
+        '-c',
+        'POD_NAME="{}" && kubectl cp "$POD_NAME":{} {}'.format(get_pod_name(resource), src, dest)
+    ]
+
+# ======================
+# Shared Configuration
+# ======================
+train_data_dir = text_input(
+    name='TRAIN_DATA_DIR',
+    label='Train Data Directory',
+    default='/data/train'
+)
+
+test_data_dir = text_input(
+    name='TEST_DATA_DIR',
+    label='Test Data Directory',
+    default='/data/test'
+)
+
+output_dir = text_input(
+    name='OUTPUT_DIR',
+    label='Output Directory',
+    default='output'
+)
+
+model_path = text_input(
+    name='MODEL_PATH',
+    label='Model Path',
+    default='/data/models/model.joblib'
+)
+
+download_dir = text_input(
+    name='DOWNLOAD_DIR',
+    label='Download Directory',
+    default='~/Downloads'
+)
+
+# ======================
+# Training Resource
+# ======================
+def predictor():
+    # Training resource
+    docker_build_with_restart(
+        'train',
+        '.',
+        dockerfile='./python/event_flow/predictor/Dockerfile',
+        only=[
+            './python/event_flow/predictor',
+            './dataset',
+        ],
+        live_update=[
+            sync('./python/event_flow/predictor', '/app'),
+            sync('./dataset', '/data'),
+            run(
+                'pip install -r requirements.txt',
+                trigger='./python/event_flow/predictor/requirements.txt',
+            ),
+        ],
+        entrypoint='/app/init.sh',
+    )
+
+    # Test controls
+    test_path = text_input(
+        name='TEST_PATH',
+        label='Test Path (leave blank for all tests)',
+        default=''
+    )
+
+    capture_no = bool_input(
+        name='CAPTURE_NO',
+        label='Show Test Output (--capture=no)',
+        default=False,
+        true_string="--capture=no",
+        false_string=""
+    )
+
+    cmd_button(
+        name='Run Tests',
+        text='Run Tests',
+        argv=kube_exec('train', 'pytest ${TEST_PATH:-tests/} ${CAPTURE_NO}'),
+        resource='train',
+        inputs=[test_path, capture_no]
+    )
+
+    # Training controls
+    train_config_file = text_input(
+        name='TRAIN_CONFIG_FILE',
+        label='Train Config File (optional)',
+        default='/data/train_config.yaml'
+    )
+
+    cmd_button(
+        name='Train Model',
+        text='Train Model',
+        argv=kube_exec(
+            'train', 
+            'trading-signal-predictor --train-data-dir "$TRAIN_DATA_DIR" --train-config-file "$TRAIN_CONFIG_FILE" --test-data-dir "$TEST_DATA_DIR" --output-dir "$OUTPUT_DIR"'
+        ),
+        resource='train',
+        inputs=[train_data_dir, train_config_file, test_data_dir, output_dir]
+    )
+
+    cmd_button(
+        name='Copy Output',
+        text='Copy Output',
+        argv=kube_cp('train', '$OUTPUT_DIR', '$DOWNLOAD_DIR'),
+        resource='train',
+        inputs=[output_dir, download_dir]
+    )
+
+    # Evaluation controls
+    eval_data_path = text_input(
+        name='EVAL_DATA_PATH',
+        label='Evaluation Data Path',
+        default='/data/eval_data.parquet'
+    )
+
+    return_target = text_input(
+        name='RETURN_TARGET',
+        label='Return Target',
+        default='50pct'
+    )
+
+    time_window = text_input(
+        name='TIME_WINDOW',
+        label='Time Window (minutes)',
+        default='5'
+    )
+
+    strict_time_window = bool_input(
+        name='STRICT_TIME_WINDOW',
+        label='Strict Time Window',
+        default=False,
+        true_string="--strict-time-window",
+        false_string=""
+    )
+
+    pred_proba = text_input(
+        name='PRED_PROBA',
+        label='Probability Threshold',
+        default='0.5'
+    )
+
+    cmd_button(
+        name='Eval Model',
+        text='Eval Model',
+        argv=kube_exec(
+            'train',
+            'eval-trading-model --model-path "{model_path}" --data-path "{data_path}" --return-target "{return_target}" --time-window "{time_window}" $STRICT_TIME_WINDOW --pred-proba "{pred_proba}"'.format(
+                model_path="$MODEL_PATH",
+                data_path="$EVAL_DATA_PATH",
+                return_target="$RETURN_TARGET",
+                time_window="$TIME_WINDOW",
+                pred_proba="$PRED_PROBA"
+            )
+        ),
+        resource='train',
+        inputs=[model_path, eval_data_path, return_target, time_window, strict_time_window, pred_proba]
+    )
+
+# ======================
+# API Service Resource
+# ======================
+def api_service():
+    docker_build_with_restart(
+        'predictor-api',
+        '.',
+        dockerfile='./python/event_flow/predictor/Dockerfile',
+        only=[
+            './python/event_flow/predictor',
+            './model',
+        ],
+        live_update=[
+            sync('./python/event_flow/predictor', '/app'),
+            sync('./model', '/model'),
+            run(
+                'pip install -r requirements.txt',
+                trigger='./python/event_flow/predictor/requirements.txt',
+            ),
+        ],
+        entrypoint='uvicorn trading_signal_predictor.api.service:app --host 0.0.0.0 --port 8000',
+    )
+
+    # Add health check button
+    cmd_button(
+        name='Check API Health',
+        text='Check Health',
+        argv=kube_exec('api', 'curl -s http://localhost:8000/health'),
+        resource='api'
+    )
+
+# ======================
+# Main Configuration
+# ======================
+def config_predicator():
+    predictor()
+    api_service()

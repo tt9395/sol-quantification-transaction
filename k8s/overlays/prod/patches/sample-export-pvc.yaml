@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sample-export-pvc
+  labels:
+    app: sample-exporter
+spec:
+  storageClassName: local-path

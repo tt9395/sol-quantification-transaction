@@ -1,0 +1,54 @@
+apiVersion: argoproj.io/v1alpha1
+kind: CronWorkflow
+metadata:
+  name: pump-restart-workflow
+  labels:
+    app: pump-restart
+spec:
+  schedule: "0 * * * *"  # Every hour
+  concurrencyPolicy: "Replace"
+  workflowSpec:
+    serviceAccountName: pump-restarter  # We'll still need the RBAC setup
+    entrypoint: restart-deployment
+    templates:
+    - name: restart-deployment
+      script:
+        image: bitnami/kubectl:latest
+        command: [bash]
+        source: |
+          kubectl rollout restart deployment/pump
+          # Wait for rollout to complete to ensure it's successful
+          kubectl rollout status deployment/pump
+---
+# RBAC setup still needed
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pump-restarter
+  labels:
+    app: pump-restart
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: deployment-restarter
+  labels:
+    app: pump-restart
+rules:
+- apiGroups: ["apps"]
+  resources: ["deployments"]
+  verbs: ["get", "patch", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: pump-restarter-role-binding
+  labels:
+    app: pump-restart
+subjects:
+- kind: ServiceAccount
+  name: pump-restarter
+roleRef:
+  kind: Role
+  name: deployment-restarter
+  apiGroup: rbac.authorization.k8s.io

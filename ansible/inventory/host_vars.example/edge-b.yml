@@ -1,0 +1,49 @@
+ansible_user: ops
+
+tx_sub_enabled_instances:
+  - "primary_prod"
+
+loki_remote_write_url: "http://loki.example.internal:3100/loki/api/v1/push"
+loki_scrape_jobs:
+  - job_name: exec_staging
+    targets:
+      - path: /var/log/sniper/sniper-staging.log
+        labels:
+          job: "exec"
+          instance: "staging"
+          host: "{{ inventory_hostname }}"
+
+ufw_rules:
+  - rule: allow
+    from_ip: 127.0.0.1
+    comment: "Allow localhost"
+  - rule: allow
+    port: 22
+    proto: tcp
+    comment: "Allow SSH"
+
+sniper_instances:
+  - name: "staging"
+    config: "config.staging.yaml"
+    rust_log: "info"
+    rpc_url: "https://rpc.example.invalid"
+  - name: "exp"
+    config: "config.exp.yaml"
+    rust_log: "info"
+    rpc_url: "https://rpc.example.invalid"
+  - name: "longhold"
+    config: "config.longhold.yaml"
+    rust_log: "info"
+    rpc_url: "https://rpc.example.invalid"
+  - name: "prod"
+    config: "config.prod.yaml"
+    rust_log: "info"
+    rpc_url: "https://rpc.example.invalid"
+
+txn_maker_instances:
+  - name: "staging"
+    config: "config.staging.yaml"
+    version: "txn-maker-0.1.3"
+  - name: "prod"
+    config: "config.prod.yaml"
+    version: "txn-maker-0.1.5"

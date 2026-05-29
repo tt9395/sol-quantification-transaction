@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ws-pusher
+  labels:
+    app: ws-pusher
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ws-pusher
+  template:
+    metadata:
+      labels:
+        app: ws-pusher
+    spec:
+      # Run as redis group to access the Unix socket
+      securityContext:
+        fsGroup: 999  # Redis group ID (may need adjustment based on host)
+      containers:
+      - name: ws-pusher
+        image: registry.example.invalid/wsp:prod
+        imagePullPolicy: Always
+        command: ["/usr/local/bin/ws-pusher"]
+        args:
+          - "-c"
+          - "/app/config.yaml"
+        ports:
+        - containerPort: 8081
+          name: websocket
+        - containerPort: 9199
+          name: metrics
+        env:
+        - name: RUST_LOG
+          value: "info"
+        volumeMounts:
+        - name: config
+          mountPath: /app
+          readOnly: true
+        - name: redis-socket
+          mountPath: /var/run/redis
+          readOnly: true
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+        livenessProbe:
+          httpGet:
+            path: /metrics
+            port: 9199
+          initialDelaySeconds: 10
+          periodSeconds: 30
+          timeoutSeconds: 3
+        readinessProbe:
+          httpGet:
+            path: /metrics
+            port: 9199
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 3
+      volumes:
+      - name: config
+        configMap:
+          name: ws-pusher-config
+      - name: redis-socket
+        hostPath:
+          path: /var/run/redis
+          type: Directory

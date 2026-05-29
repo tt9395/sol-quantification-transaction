@@ -1,0 +1,45 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: deploy-model-daily
+  labels:
+    app: deploy-model-daily
+spec:
+  schedule: "0 3 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: train-model
+            image: predictor-api
+            env:
+            - name: MODEL_DIR 
+              value: "/model"
+            - name: GITHUB_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: github-secrets
+                  key: GITHUB_ACCESS_TOKEN
+            command: ["/bin/sh", "-c"]
+            args:
+              - |
+                export TARGET_DATE=$(date -d 'yesterday' +%Y-%m-%d)
+
+                echo "Starting deployment..." &&
+
+                python -m trading_signal_predictor.deploy_model \
+                  --min-precision 0.5 \
+                  --min-recall 0.05 \
+                  --model-dirs ${MODEL_DIR}/50pct_5m_20250216_141628 &&
+
+                echo "Deployment is done"
+
+            volumeMounts:
+            - name: model-storage
+              mountPath: /model
+          volumes:
+          - name: model-storage
+            persistentVolumeClaim:
+              claimName: model-pvc
+          restartPolicy: Never

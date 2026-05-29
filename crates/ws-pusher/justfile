@@ -1,0 +1,67 @@
+# WebSocket Pusher Service Commands
+
+# Build the ws-pusher service
+build:
+    cargo build -p ws-pusher
+
+# Run the ws-pusher service locally
+run:
+    cargo run -p ws-pusher -- -c crates/ws-pusher/config/config.example.yml
+
+# Run with debug logging
+run-debug:
+    RUST_LOG=debug cargo run -p ws-pusher -- -c crates/ws-pusher/config/config.example.yml
+
+# Install Node.js test dependencies
+test-deps:
+    cd tests/integration && npm install
+
+# Run basic WebSocket connection test
+test:
+    cd tests/integration && npm test
+
+# Run test with base path (simulating reverse proxy path)
+test-base-path:
+    cd tests/integration && npm run test:base-path
+
+# Run reverse proxy simulation test
+test-proxy:
+    cd tests/integration && npm run test:proxy
+
+# Run all integration tests
+test-all: test-deps
+    cd tests/integration && npm run test:all
+
+# Run tests against a remote instance
+test-remote host port="8081":
+    cd tests/integration && WS_HOST={{host}} WS_PORT={{port}} npm test
+
+# Run tests against Kubernetes port-forward
+test-k8s:
+    @echo "Make sure you have port-forward running: kubectl port-forward svc/ws-pusher 8081:8081"
+    cd tests/integration && WS_HOST=localhost WS_PORT=8081 BASE_PATH=/ws-pusher npm test
+
+# Clean test artifacts
+clean-tests:
+    rm -rf tests/integration/node_modules
+    rm -f tests/integration/package-lock.json
+
+# Format code
+fmt:
+    cargo fmt -p ws-pusher -- --config imports_granularity=Crate,group_imports=StdExternalCrate
+
+# Run clippy
+lint:
+    cargo clippy -p ws-pusher
+
+# Check compilation
+check:
+    cargo check -p ws-pusher
+
+# Build Docker image
+docker-build tag="latest":
+    docker build -f Dockerfile -t ws-pusher:{{tag}} ../..
+
+# Show help
+help:
+    @just --list

@@ -1,0 +1,42 @@
+- name: Create Redis directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    mode: '0755'
+    owner: 999
+    group: 999
+  loop:
+    - "{{ redis_data_dir }}"
+    - "{{ redis_socket_dir }}"
+    - "{{ redis_conf_dir }}"
+    - "{{ redis_log_dir }}"
+
+- name: Copy Redis configuration file
+  template:
+    src: redis.conf.j2
+    dest: "{{ redis_conf_dir }}/redis.conf"
+    mode: '0644'
+  notify: restart redis
+
+- name: Copy docker-compose.yml file
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ redis_conf_dir }}/docker-compose.yml"
+    mode: '0644'
+  notify: restart redis
+
+- name: Copy systemd service file
+  template:
+    src: redis-docker.service.j2
+    dest: /etc/systemd/system/redis-docker.service
+    mode: '0644'
+
+- name: Reload systemd daemons
+  systemd:
+    daemon_reload: yes
+
+- name: Enable and start Redis service
+  systemd:
+    name: redis-docker
+    enabled: yes
+    state: started

@@ -1,0 +1,9 @@
+---
+# Rust installation preferences
+rust_version: nightly
+rustup_home: /usr/local/rustup
+cargo_home: /usr/local/cargo
+
+# GitHub settings
+github_known_hosts_file: /etc/ssh/ssh_known_hosts
+deploy_user: ops

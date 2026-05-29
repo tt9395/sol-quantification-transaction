@@ -1,0 +1,75 @@
+[package]
+name = "tx_sub"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow = "1.0.93"
+async-trait = "0.1.83"
+chrono = { version = "0.4.38", features = ["serde"] }
+clap = { version = "4.5.21", features = ["derive"] }
+serde = { version = "1.0.215", features = ["derive"] }
+serde_json = "1.0.133"
+tokio = { version = "1.41.1", features = ["full"] }
+tracing = "0.1.41"
+tracing-subscriber = { version = "0.3.19", features = [
+    "env-filter",
+    "json",
+    "time",
+] }
+thiserror = "2.0.3"
+redis = { version = "0.27.3", features = [
+    "aio",
+    "tokio-comp",
+    "connection-manager",
+] }
+yellowstone-grpc-client = "5.0.0"
+yellowstone-grpc-proto = "5.0.0"
+solana-sdk = "2.1.15"
+futures-util = "0.3.31"
+prometheus = "0.13.4"
+solana-transaction-status-client-types = "2.1.9"
+solana-program = "2.1.10"
+borsh = "1.5.5"
+bs58 = "0.5.1"
+hex = "0.4.3"
+serde_yaml = "0.9.34"
+warp = "0.3.7"
+trading_types = { path = "../trading_types" }
+rustls = "0.23.23"
+clickhouse = { version = "0.13.2", features = [
+    "chrono",
+    "rustls-tls",
+    "rustls-tls-ring",
+    "time",
+] }
+time = "0.3.40"
+solana-rpc-client = "2.1.16"
+spl-token = { version = "7.0.0", features = ["no-entrypoint"] }
+u128 = "0.1.0"
+num-traits = { version = "0.2.19", features = ["i128"] }
+bincode = { version = "1.3.3", features = ["i128"] }
+base64 = "0.22.1"
+spl-associated-token-account = { version = "6.0.0", features = [
+    "no-entrypoint",
+] }
+once_cell = "1.21.3"
+num-derive = "0.4.2"
+arrayref = "0.3.9"
+arrform = "0.1.1"
+uint = "0.10.0"
+serum_dex = { version = "0.5.4", features = ["no-entrypoint"] }
+bytemuck = { version = "1.22.0", features = ["align_offset", "alloc_uninit", "const_zeroed", "derive", "unsound_ptr_pod_impl", "zeroable_atomics", "zeroable_maybe_uninit"] }
+safe-transmute = "0.11.3"
+isahc = { version = "1.7.2", features = ["serde"] }
+solana-client = "~2.1"
+serde_bytes = "0.11.17"
+
+[lib]
+name = "tx_sub"
+path = "src/lib.rs"
+crate-type = ["lib"]
+
+[[bin]]
+name = "tx_sub"
+path = "src/main.rs"
